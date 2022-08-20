@@ -1,0 +1,424 @@
+const savingThrow = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"];
+const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Ataque"];
+const proficiencias = ["Acrobacia", "Arcanismo", "Atletismo", "Enganação", "Futividade", "História", "Intimidação", "Intuição", "Investigação", "Lidar com animais", "Manejo", "Medicina", "Natureza", "Percepção", "Performance", "Persuasão", "Religião", "Sobrevivência"];
+const ataque = [""];
+const nomePet = [""];
+class Ficha {
+    constructor(id, db) {
+        this.id = id;
+        this.db = db;
+        this.dados = localStorage.getItem(`${id}_dados`) ? JSON.parse(localStorage.getItem(`${id}_dados`)) : {
+            nomeJogador: '',
+            nomePersonagem: '',
+            idade: '',
+            profissao: '',
+            genero: '',
+            origem: ''
+        };
+        this.vida = localStorage.getItem(`${id}_vida`) ? JSON.parse(localStorage.getItem(`${id}_vida`)) : {
+            min: 0,
+            max: 0,
+            temporaria: 0
+        };
+        this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`)) : false;
+        this.ferido = localStorage.getItem(`${id}_ferido`) ? JSON.parse(localStorage.getItem(`${id}_ferido`)) : false;
+        this.morrendo = localStorage.getItem(`${id}_morrendo`) ? JSON.parse(localStorage.getItem(`${id}_morrendo`)) : false;
+        this.armorClass = localStorage.getItem(`${id}_armorClass`) ? JSON.parse(localStorage.getItem(`${id}_armorClass`)) : '0';
+        this.movimento = localStorage.getItem(`${id}_movimento`) ? JSON.parse(localStorage.getItem(`${id}_movimento`)) : '0';
+        this.spellsSlots = localStorage.getItem(`${id}_spellsSlots`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlots`)) : '0';
+        this.profBonus = localStorage.getItem(`${id}_profBonus`) ? JSON.parse(localStorage.getItem(`${id}_profBonus`)) : '0';
+        this.hitDiceValue = localStorage.getItem(`${id}_hitDiceValue`) ? JSON.parse(localStorage.getItem(`${id}_hitDiceValue`)) : '0';
+        this.hitDiceQuantity = localStorage.getItem(`${id}_hitDiceQuantity`) ? JSON.parse(localStorage.getItem(`${id}_hitDiceQuantity`)) : '0';
+        this.atributos = localStorage.getItem(`${id}_atributos`) ? JSON.parse(localStorage.getItem(`${id}_atributos`)) : atributos.map(x => ({ nome: x, valor: 0 }));
+        this.combate = localStorage.getItem(`${id}_combate`) ? JSON.parse(localStorage.getItem(`${id}_combate`)) : [];
+        this.genericRoll = localStorage.getItem(`${id}_genericRoll`) ? JSON.parse(localStorage.getItem(`${id}_genericRoll`)) : [];
+        this.habilidades = localStorage.getItem(`${id}_habilidades`) ? JSON.parse(localStorage.getItem(`${id}_habilidades`)) : {
+            proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
+            savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
+            ataque: ataque.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 }))
+        };
+        this.pets = localStorage.getItem(`${id}_pets`) ? JSON.parse(localStorage.getItem(`${id}_pets`)) : [];
+        this.inventario = localStorage.getItem(`${id}_inventario`) ? JSON.parse(localStorage.getItem(`${id}_inventario`)) : [];
+        this.notas = localStorage.getItem(`${id}_notas`) ? JSON.parse(localStorage.getItem(`${id}_notas`)) : '';
+        this.petSelecionado = localStorage.getItem(`${id}_petSelecionado`) ? JSON.parse(localStorage.getItem(`${id}_petSelecionado`)) : null;
+        if (this.pets[0]) {
+            this.petSelecionado = this.pets[0].nome;
+        }
+        this.imprimirFicha();
+    }
+    imprimirAtributos() {
+        const elementoPai = document.querySelector('#atributos');
+        let newHTML = '';
+        this.atributos.forEach((x, index) => {
+            newHTML += `<div class="d-flex flex-column align-items-center classeFlexDois">
+                        <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos')">
+                        <div><img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos','desvantagem',2)">
+                        <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos','vantagem',2)">
+                        </div><span class="d-block">${x.nome}</span>
+                        <input class="fundoPreto" id="atributos${index}" onkeyup="ficha.salvarLocalStorage(event,'valor',${index},'atributos')">
+            </div>`;
+        });
+        elementoPai.innerHTML = newHTML;
+        this.atributos.forEach((x, index) => {
+            const atributoInput = document.querySelector(`#atributos${index}`);
+            atributoInput.value = x.valor;
+        });
+    }
+    imprimirCombate() {
+        const elementoPai = document.querySelector("#combate");
+        let newHTML = `<thead class="fontesLegais">
+                <td></td>
+                <td width="50%">Nome</td>
+                <td width="35%">Dano</td>
+               <td width="10%">Rng</td>
+               <td width="5%"> </td>
+                </thead>`;
+        this.combate.forEach((x, index) => {
+            newHTML += ` <tr>
+                        <td> <img src="Dado.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDadoCombate(${index})"> </td>
+                        <td><input class="fundoPretoDois fontesLegais fonteBonita" id="nomeCombate-${index}" onkeyup="ficha.salvarLocalStorage(event, 'nome', ${index},'combate')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="dadosCombate-${index}" onkeyup="ficha.salvarLocalStorage(event, 'dados', ${index},'combate')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="rangeCombate-${index}" onkeyup="ficha.salvarLocalStorage(event, 'range', ${index},'combate')"></td>
+                        <td><button class="bg-dark" onclick="ficha.apagarElementoArray(${index},'combate')">X</button></td>
+                        </tr> `;
+        });
+        elementoPai.innerHTML = newHTML;
+        this.combate.forEach((x, index) => {
+            const nomeInput = document.querySelector(`#nomeCombate-${index}`);
+            nomeInput.value = x.nome || '';
+            const dadosInput = document.querySelector(`#dadosCombate-${index}`);
+            dadosInput.value = x.dados || '';
+            const rangeInput = document.querySelector(`#rangeCombate-${index}`);
+            rangeInput.value = x.range || '';
+        });
+    }
+    imprimirGenericRoll() {
+        const elementoPai = document.querySelector("#genericRoll");
+        let newHTML = `<thead class="fontesLegais">
+                <td></td>
+                <td width="60%">Nome</td>
+                <td width="35%">Dados</td>
+               <td width="5%"> </td>
+                </thead>`;
+        this.genericRoll.forEach((x, index) => {
+            newHTML += ` <tr>
+                        <td> <img src="Dado.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDadoCombate(${index},'genericRoll')"></td>
+                        <td><input class="fundoPretoDois fontesLegais fonteBonita" id="nomegenericRoll-${index}" onkeyup="ficha.salvarLocalStorage(event, 'nome', ${index},'genericRoll')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="dadosgenericRoll-${index}" onkeyup="ficha.salvarLocalStorage(event, 'dados', ${index},'genericRoll')"></td>
+                        <td><button class="bg-dark" onclick="ficha.apagarElementoArray(${index},'genericRoll')">X</button></td>
+                        </tr> `;
+        });
+        elementoPai.innerHTML = newHTML;
+        this.genericRoll.forEach((x, index) => {
+            const nomeInput = document.querySelector(`#nomegenericRoll-${index}`);
+            nomeInput.value = x.nome || '';
+            const dadosInput = document.querySelector(`#dadosgenericRoll-${index}`);
+            dadosInput.value = x.dados || '';
+        });
+    }
+    imprimirProficiencias(seletorTabela, item, idName, description = null) {
+        const elementoPai = document.querySelector(`.container${seletorTabela}`);
+        let newHTML = `<table>
+                <tr><td colspan="7">Saving Throws</td></tr>`;
+        function Template(x, index, property) {
+            newHTML += ` <tr>
+                <td><div><img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonDesvantagemContainer-${index}"> </td>
+                <td> <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonContainer-${index}"> </td>
+                <td> <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonVantagemContainer-${index}"> </td>
+                </div><td width="40%"><span class="fontesLegais">${x.nome}</span></td>
+                <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}mod${property}-${index}"></td>
+                <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}aloc${property}-${index}"></td>
+                <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}total${property}-${index}"></td>
+                </tr>`;
+        }
+        item.savingThrow.forEach((x, index) => Template(x, index, 'savingThrow'));
+        newHTML += `</table><table><tr><td colspan="7">Habilidades</td></tr>`;
+        item.proficiencias.forEach((x, index) => Template(x, index, 'proficiencias'));
+        newHTML += `</table><table class="w-100"><tr><td colspan="7" width="365px">Ataque</td></tr>`;
+        item.ataque.forEach((x, index) => {
+            newHTML += ` <tr>
+            <div><td width="10%"> <img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonDesvantagemContainer-${index}"> </td>
+            <td width="10%"> <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonContainer-${index}"> </td>
+            <td width="10%"> <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonVantagemContainer-${index}"></td>
+            <div><td width="40%"><input class="fundoPretoDois fontesLegais" id="${idName}nomeataque-${index}"></td>
+            <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}modataque-${index}"></td>
+            <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}alocataque-${index}"></td>
+            <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}totalataque-${index}"></td>
+            <td width="10%"><button class="bg-dark" id="${idName}ataqueClose-${index}">X</button></td></tr>`;
+        });
+        newHTML += `</table><div class="botaoAdicionarContainer">
+        <button class="bg-dark" id="${idName}ataqueAdd">+</button>
+        </div>`;
+        elementoPai.innerHTML = newHTML;
+        const propriedades = ["proficiencias", "savingThrow", "ataque"];
+        propriedades.forEach(y => {
+            item[y].forEach((x, index) => {
+                const modInput = document.querySelector(`#${idName}mod${y}-${index}`);
+                modInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item[y][index], 'modificador', idName);
+                });
+                modInput.value = x.modificador || '';
+                const alocInput = document.querySelector(`#${idName}aloc${y}-${index}`);
+                alocInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item[y][index], 'alocado', idName);
+                });
+                alocInput.value = x.alocado || '';
+                const totalInput = document.querySelector(`#${idName}total${y}-${index}`);
+                totalInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item[y][index], 'valor', idName);
+                });
+                totalInput.value = x.valor || '';
+                if (y === 'ataque') {
+                    const nomeInput = document.querySelector(`#${idName}nome${y}-${index}`);
+                    nomeInput.addEventListener("keyup", (event) => {
+                        ficha.salvarDadosTabela(event, item[y][index], 'nome', idName);
+                    });
+                    nomeInput.value = x.nome || '';
+                    const closeButton = document.querySelector(`#${idName}ataqueClose-${index}`);
+                    closeButton.addEventListener("click", (event) => {
+                        ficha.apagarElementoArrayTabela(item[y], index, idName);
+                    });
+                }
+                const dadoDesvantagemButton = document.querySelector(`#${idName}${y}buttonDesvantagemContainer-${index}`);
+                dadoDesvantagemButton.addEventListener("click", (event) => {
+                    ficha.gerarDado(x, 'desvantagem', 2, x.nome, description);
+                });
+                const dadoButton = document.querySelector(`#${idName}${y}buttonContainer-${index}`);
+                dadoButton.addEventListener("click", (event) => {
+                    ficha.gerarDado(x, 'normal', 1, x.nome, description);
+                });
+                const dadoVantagemButton = document.querySelector(`#${idName}${y}buttonVantagemContainer-${index}`);
+                dadoVantagemButton.addEventListener("click", (event) => {
+                    ficha.gerarDado(x, 'vantagem', 2, x.nome, description);
+                });
+            });
+        });
+        const addButton = document.querySelector(`#${idName}ataqueAdd`);
+        addButton.addEventListener("click", (event) => {
+            ficha.adicionarElementoArrayTabela(item.ataque);
+        });
+    }
+    imprimirInventario() {
+        const elementoPai = document.querySelector("#inventario");
+        let newHTML = `<thead class="fontesLegais">
+                <td width=95% >Nome</td>
+                <td width=5%>Peso</td>
+                </thead>`;
+        this.inventario.forEach((x, index) => {
+            newHTML += ` <tr>
+                <td><input class="fundoPretoDois fontesLegais fonteBonita" id="nomeInventario-${index}" onkeyup="ficha.salvarLocalStorage(event, 'nome', ${index},'inventario')"></td>
+                <td><input class="fundoPretoDois fontesLegais" id="pesoInventario-${index}" onkeyup="ficha.salvarLocalStorage(event, 'peso', ${index},'inventario')"></td>
+                <td><button class="bg-dark" onclick="ficha.apagarElementoArray(${index},'inventario')">X</button></td>
+                </tr> `;
+        });
+        elementoPai.innerHTML = newHTML;
+        this.inventario.forEach((x, index) => {
+            const nomeInput = document.querySelector(`#nomeInventario-${index}`);
+            nomeInput.value = x.nome || '';
+            const pesoInput = document.querySelector(`#pesoInventario-${index}`);
+            pesoInput.value = x.peso || '';
+        });
+    }
+    imprimirFicha() {
+        this.imprimirAtributos();
+        this.imprimirCombate();
+        this.imprimirProficiencias('Habilidades', this.habilidades, 'habilidades');
+        if (this.petSelecionado !== null) {
+            this.imprimirProficiencias('Pets', this.pets.find(x => x.nome === this.petSelecionado), 'pets', this.petSelecionado);
+        }
+        this.imprimirInventario();
+        this.imprimirGenericRoll();
+        this.imprimirListaPets();
+        const Input = document.querySelector(`#vidaInput`);
+        Input.value = this.vida.min + '/' + this.vida.max;
+        const Input2 = document.querySelector(`#vidaTempInput`);
+        Input2.value = this.vida.temporaria;
+        const camposTexto = [["jogadorInput", this.dados.nomeJogador], ["nomeInput", this.dados.nomePersonagem], ["idadeInput", this.dados.idade], ["profissaoInput", this.dados.profissao], ["generoInput", this.dados.genero], ["origemInput", this.dados.origem], ["notasTexto", this.notas]];
+        camposTexto.forEach(x => {
+            const elemento = document.querySelector(`#${x[0]}`);
+            elemento.value = x[1];
+        });
+        const status = ["armorClass", "movimento", "spellsSlots", "profBonus", "hitDiceValue", "hitDiceQuantity"];
+        status.forEach((x) => {
+            const Input = document.querySelector(`#${x}Input`);
+            Input.value = this[x];
+        });
+        const checkboxStatus = ["morrendo", "inconsciente", "ferido"];
+        checkboxStatus.forEach((x) => {
+            const Input = document.querySelector(`#status${x}`);
+            Input.checked = this[x];
+        });
+    }
+    imprimirListaPets() {
+        //this.nomePet[document.querySelector('select').selectedIndex]
+        const elementoPai = document.querySelector(".petsSelect");
+        let newHTML = '';
+        this.pets.forEach(x => {
+            newHTML += `<option value="${x.nome}">${x.nome}</option>`;
+        });
+        elementoPai.innerHTML = newHTML;
+        elementoPai.value = this.petSelecionado;
+    }
+    adicionarPet() {
+        const elementoPai = document.querySelector('.petsSelect');
+        var opcaoNova = document.createElement('option');
+        const promptText = prompt("Nome do Pet");
+        if (promptText === null)
+            return;
+        opcaoNova.textContent = promptText;
+        this.pets.push({
+            nome: opcaoNova.textContent,
+            proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
+            savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
+            ataque: ataque.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 }))
+        });
+        elementoPai.appendChild(opcaoNova);
+        localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets));
+        this.petSelecionado = opcaoNova.textContent;
+        this.imprimirFicha();
+    }
+    excluirPet() {
+        var _a;
+        const elementoPai = document.querySelector('select');
+        var opcaoExcluir = elementoPai.options[elementoPai.selectedIndex];
+        this.pets.splice(this.pets.findIndex(x => x.nome === opcaoExcluir.value), 1);
+        elementoPai.removeChild(opcaoExcluir);
+        localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets));
+        this.petSelecionado = ((_a = this.pets[0]) === null || _a === void 0 ? void 0 : _a.nome) || null;
+        document.querySelector(".containerPets").innerHTML = '';
+        this.imprimirFicha();
+    }
+    selecionarPet(e) {
+        this.petSelecionado = e.target.value;
+        this.imprimirProficiencias('Pets', this.pets.find(x => x.nome === this.petSelecionado), 'pets');
+    }
+    adicionarElementoArray(property) {
+        this[property].push({});
+        this.imprimirFicha();
+    }
+    adicionarElementoArrayTabela(item) {
+        item.push({});
+        this.imprimirFicha();
+    }
+    apagarElementoArrayTabela(item, index, title) {
+        item.splice(index, 1);
+        localStorage.setItem(`${this.id}_${title}`, JSON.stringify(this[title]));
+        this.imprimirFicha();
+    }
+    apagarElementoArray(index, property) {
+        this[property].splice(index, 1);
+        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]));
+        this.imprimirFicha();
+    }
+    salvarDadosPessoais(e, seletor) {
+        this.dados[seletor] = e.target.value;
+        localStorage.setItem(`${this.id}_dados`, JSON.stringify(this.dados));
+    }
+    salvarStatus(e, property) {
+        this[property] = e.target.value;
+        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]));
+    }
+    salvarLocalStorage(e, seletor, index, property) {
+        this[property][index][seletor] = e.target.value;
+        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]));
+    }
+    salvarDadosTabela(e, item, property, titulo) {
+        item[property] = e.target.value;
+        localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]));
+    }
+    mudarCheckbox(e, text) {
+        this[text] = e.target.checked;
+        localStorage.setItem(`${this.id}_${text}`, JSON.stringify(this[text]));
+    }
+    mudarCaracteristica(e) {
+        this.vida.min = e.target.value.split('/')[0];
+        this.vida.max = e.target.value.split('/')[1];
+        localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida));
+        this.salvarStatusFirebase();
+    }
+    mudarVidaTemp(e) {
+        this.vida.temporaria = e.target.value;
+        localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida));
+        this.salvarStatusFirebase();
+    }
+    salvarStatusFirebase() {
+        const batch = db.batch();
+        const collection = db.collection("Jogadores").doc(this.id);
+        batch.update(collection, { vida: this.vida });
+        batch.commit();
+    }
+    salvarDadoFirebase(dadosGirados, titulo, diceType, rollType = null, petName) {
+        const batch = this.db.batch();
+        const dadoRef = this.db.collection("Jogadores").doc("Dado");
+        const dadoMudado = {
+            idDocumento: this.id,
+            dadosGirados,
+            titulo,
+            diceType,
+            rollType,
+            petName,
+            id: (new Date()).getTime()
+        };
+        batch.update(dadoRef, dadoMudado);
+        batch.commit();
+    }
+    gerarDado(item, rollType, times, title, petName = null) {
+        let newHTML = '';
+        const dadosGirados = [];
+        const resultados = [];
+        for (let i = 0; i < times; i++) {
+            dadosGirados.push({
+                value: Math.floor(Math.random() * 20) + 1,
+                modificador: parseInt(item.valor)
+            });
+            if (dadosGirados[i].value == 20) {
+                dadosGirados[i].modificador += parseInt(this.profBonus);
+            }
+            else if (dadosGirados[i].value == 1) {
+                dadosGirados[i].modificador -= parseInt(this.profBonus);
+            }
+            resultados.push(dadosGirados[i].value + dadosGirados[i].modificador);
+            newHTML += this.textoModal(String(dadosGirados[i].value), String(resultados[i]));
+        }
+        this.mudarModal(newHTML, title + (petName !== null ? ' - ' + petName : ''));
+        this.salvarDadoFirebase(dadosGirados, title, 'Generico', rollType, petName);
+    }
+    gerarDadoCombate(index, property = 'combate', title = 'Combate') {
+        let result = [];
+        result.push({
+            value: 0
+        });
+        let somaString = [];
+        const somaLista = this[property][index].dados.split("+");
+        somaLista.forEach(q => {
+            const itemSeparado = q.split("d");
+            if (itemSeparado.length != 1) {
+                for (let i = 0; i < parseInt(itemSeparado[0]); i++) {
+                    const dadoGirado = Math.floor(Math.random() * parseInt(itemSeparado[1])) + 1;
+                    somaString.push(String(dadoGirado));
+                    result[0].value += dadoGirado;
+                }
+            }
+            else {
+                result[0].value += parseInt(itemSeparado[0]);
+                somaString.push(itemSeparado[0]);
+            }
+        });
+        title = (property === 'combate') ? title : this[property][index].nome;
+        this.mudarModal(this.textoModal(somaString.join("+"), String(result[0].value), 'Dados'), title);
+        this.salvarDadoFirebase(result, title, property, null, null);
+    }
+    textoModal(dado, resultado, dadoTexto = "Dados") {
+        return (`<div>${dadoTexto}: <p class="text-white" id="numeroDado">${dado}</p>
+        Resultado: <p class="text-white" id="resultadoDado">${resultado}</p></div>`);
+    }
+    mudarModal(html, titulo) {
+        const containerResultados = document.querySelector('#modalResultadoDadosContainer');
+        const tituloResultados = document.querySelector('#resultadoTitulo');
+        tituloResultados.innerHTML = `${titulo}`;
+        containerResultados.innerHTML = html;
+    }
+}
+const usuario = new URLSearchParams(window.location.search).get('usuario');
+const ficha = new Ficha(usuario, db);
+//# sourceMappingURL=index.js.map

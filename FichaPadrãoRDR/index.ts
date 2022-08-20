@@ -1,0 +1,542 @@
+interface IMinMax {
+    min: number
+    max: number
+}
+
+interface IHabilidades {
+    nome: string
+    modificador: number
+    alocado: number
+    valor: number
+}
+
+const savingThrow = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"]
+const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Ataque"]
+const proficiencias = ["Acrobacia", "Arcanismo", "Atletismo", "Enganação", "Futividade", "História", "Intimidação", "Intuição", "Investigação", "Lidar com animais", "Manejo", "Medicina", "Natureza", "Percepção", "Performance", "Persuasão", "Religião", "Sobrevivência"]
+const ataque = [""]
+const nomePet = [""]
+class Ficha {
+    private id: string
+    private db: any
+    private dados: {
+        nomeJogador: string
+        nomePersonagem: string
+        idade: string
+        profissao: string
+        genero: string
+        origem: string
+    }
+    private vida: IMinMax & {
+        temporaria: number
+    }
+    private stamina: IMinMax
+    private parasita: IMinMax
+    private inconsciente: boolean
+    private morrendo: boolean
+    private ferido: boolean
+    private armorClass: string
+    private movimento: string
+    private spellsSlots: string
+    private profBonus: string
+    private hitDiceValue: string
+    private hitDiceQuantity: string
+    private petSelecionado: string | null
+    private atributos: Array<{
+        nome: string
+        valor: string
+    }>
+    private combate: Array<{
+        nome: string
+        dados: string
+        range: string
+    }>
+    private genericRoll: Array<{
+        nome: string
+        dados: string
+    }>
+    private habilidades: {
+        savingThrow: Array<IHabilidades>
+        ataque: Array<IHabilidades>
+        proficiencias: Array<IHabilidades>
+    }
+    private pets: Array<{
+        nome: string
+        savingThrow: Array<IHabilidades>
+        ataque: Array<IHabilidades>
+        proficiencias: Array<IHabilidades>
+    }>
+    private inventario: Array<{
+        nome: string
+        peso: string
+    }>
+    private notas: string
+
+    constructor(id: string, db: any) {
+        this.id = id
+        this.db = db
+        this.dados = localStorage.getItem(`${id}_dados`) ? JSON.parse(localStorage.getItem(`${id}_dados`) as string) : {
+            nomeJogador: '',
+            nomePersonagem: '',
+            idade: '',
+            profissao: '',
+            genero: '',
+            origem: ''
+        }
+        this.vida = localStorage.getItem(`${id}_vida`) ? JSON.parse(localStorage.getItem(`${id}_vida`) as string) : {
+            min: 0,
+            max: 0,
+            temporaria: 0
+        }
+
+        this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`) as string) : false
+        this.ferido = localStorage.getItem(`${id}_ferido`) ? JSON.parse(localStorage.getItem(`${id}_ferido`) as string) : false
+        this.morrendo = localStorage.getItem(`${id}_morrendo`) ? JSON.parse(localStorage.getItem(`${id}_morrendo`) as string) : false
+        this.armorClass = localStorage.getItem(`${id}_armorClass`) ? JSON.parse(localStorage.getItem(`${id}_armorClass`) as string) : '0'
+        this.movimento = localStorage.getItem(`${id}_movimento`) ? JSON.parse(localStorage.getItem(`${id}_movimento`) as string) : '0'
+        this.spellsSlots = localStorage.getItem(`${id}_spellsSlots`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlots`) as string) : '0'
+        this.profBonus = localStorage.getItem(`${id}_profBonus`) ? JSON.parse(localStorage.getItem(`${id}_profBonus`) as string) : '0'
+        this.hitDiceValue = localStorage.getItem(`${id}_hitDiceValue`) ? JSON.parse(localStorage.getItem(`${id}_hitDiceValue`) as string) : '0'
+        this.hitDiceQuantity = localStorage.getItem(`${id}_hitDiceQuantity`) ? JSON.parse(localStorage.getItem(`${id}_hitDiceQuantity`) as string) : '0'
+        this.atributos = localStorage.getItem(`${id}_atributos`) ? JSON.parse(localStorage.getItem(`${id}_atributos`) as string) : atributos.map(x => ({ nome: x, valor: 0 }))
+        this.combate = localStorage.getItem(`${id}_combate`) ? JSON.parse(localStorage.getItem(`${id}_combate`) as string) : []
+        this.genericRoll = localStorage.getItem(`${id}_genericRoll`) ? JSON.parse(localStorage.getItem(`${id}_genericRoll`) as string) : []
+        this.habilidades = localStorage.getItem(`${id}_habilidades`) ? JSON.parse(localStorage.getItem(`${id}_habilidades`) as string) : {
+            proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
+            savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
+            ataque: ataque.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 }))
+        }
+        this.pets = localStorage.getItem(`${id}_pets`) ? JSON.parse(localStorage.getItem(`${id}_pets`) as string) : []
+        this.inventario = localStorage.getItem(`${id}_inventario`) ? JSON.parse(localStorage.getItem(`${id}_inventario`) as string) : []
+        this.notas = localStorage.getItem(`${id}_notas`) ? JSON.parse(localStorage.getItem(`${id}_notas`) as string) : ''
+        this.petSelecionado = localStorage.getItem(`${id}_petSelecionado`) ? JSON.parse(localStorage.getItem(`${id}_petSelecionado`) as string) : null
+        if (this.pets[0]) {
+            this.petSelecionado = this.pets[0].nome
+        }
+        this.imprimirFicha()
+    }
+
+    private imprimirAtributos() {
+        const elementoPai = document.querySelector('#atributos')
+        let newHTML = ''
+        this.atributos.forEach((x, index) => {
+            newHTML += `<div class="d-flex flex-column align-items-center classeFlexDois">
+                        <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos')">
+                        <div><img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos','desvantagem',2)">
+                        <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos','vantagem',2)">
+                        </div><span class="d-block">${x.nome}</span>
+                        <input class="fundoPreto" id="atributos${index}" onkeyup="ficha.salvarLocalStorage(event,'valor',${index},'atributos')">
+            </div>`
+        })
+        elementoPai.innerHTML = newHTML
+        this.atributos.forEach((x, index) => {
+            const atributoInput: any = document.querySelector(`#atributos${index}`)
+            atributoInput.value = x.valor
+        })
+    }
+
+    private imprimirCombate() {
+        const elementoPai = document.querySelector("#combate")
+        let newHTML = `<thead class="fontesLegais">
+                <td></td>
+                <td width="50%">Nome</td>
+                <td width="35%">Dano</td>
+               <td width="10%">Rng</td>
+               <td width="5%"> </td>
+                </thead>`
+        this.combate.forEach((x, index) => {
+            newHTML += ` <tr>
+                        <td> <img src="Dado.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDadoCombate(${index})"> </td>
+                        <td><input class="fundoPretoDois fontesLegais fonteBonita" id="nomeCombate-${index}" onkeyup="ficha.salvarLocalStorage(event, 'nome', ${index},'combate')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="dadosCombate-${index}" onkeyup="ficha.salvarLocalStorage(event, 'dados', ${index},'combate')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="rangeCombate-${index}" onkeyup="ficha.salvarLocalStorage(event, 'range', ${index},'combate')"></td>
+                        <td><button class="bg-dark" onclick="ficha.apagarElementoArray(${index},'combate')">X</button></td>
+                        </tr> `
+        })
+        elementoPai.innerHTML = newHTML
+        this.combate.forEach((x, index) => {
+            const nomeInput: any = document.querySelector(`#nomeCombate-${index}`)
+            nomeInput.value = x.nome || ''
+            const dadosInput: any = document.querySelector(`#dadosCombate-${index}`)
+            dadosInput.value = x.dados || ''
+            const rangeInput: any = document.querySelector(`#rangeCombate-${index}`)
+            rangeInput.value = x.range || ''
+        })
+    }
+
+    private imprimirGenericRoll() {
+        const elementoPai = document.querySelector("#genericRoll")
+        let newHTML = `<thead class="fontesLegais">
+                <td></td>
+                <td width="60%">Nome</td>
+                <td width="35%">Dados</td>
+               <td width="5%"> </td>
+                </thead>`
+        this.genericRoll.forEach((x, index) => {
+            newHTML += ` <tr>
+                        <td> <img src="Dado.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDadoCombate(${index},'genericRoll')"></td>
+                        <td><input class="fundoPretoDois fontesLegais fonteBonita" id="nomegenericRoll-${index}" onkeyup="ficha.salvarLocalStorage(event, 'nome', ${index},'genericRoll')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="dadosgenericRoll-${index}" onkeyup="ficha.salvarLocalStorage(event, 'dados', ${index},'genericRoll')"></td>
+                        <td><button class="bg-dark" onclick="ficha.apagarElementoArray(${index},'genericRoll')">X</button></td>
+                        </tr> `
+        })
+        elementoPai.innerHTML = newHTML
+        this.genericRoll.forEach((x, index) => {
+            const nomeInput: any = document.querySelector(`#nomegenericRoll-${index}`)
+            nomeInput.value = x.nome || ''
+            const dadosInput: any = document.querySelector(`#dadosgenericRoll-${index}`)
+            dadosInput.value = x.dados || ''
+        })
+    }
+
+    private imprimirProficiencias(seletorTabela: string, item: any, idName: string, description: string = null) {
+        const elementoPai = document.querySelector(`.container${seletorTabela}`)
+        let newHTML = `<table>
+                <tr><td colspan="7">Saving Throws</td></tr>`
+        function Template(x, index, property: string) {
+            newHTML += ` <tr>
+                <td><div><img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonDesvantagemContainer-${index}"> </td>
+                <td> <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonContainer-${index}"> </td>
+                <td> <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonVantagemContainer-${index}"> </td>
+                </div><td width="40%"><span class="fontesLegais">${x.nome}</span></td>
+                <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}mod${property}-${index}"></td>
+                <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}aloc${property}-${index}"></td>
+                <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}total${property}-${index}"></td>
+                </tr>`
+        }
+        item.savingThrow.forEach((x, index) => Template(x, index, 'savingThrow'))
+        newHTML += `</table><table><tr><td colspan="7">Habilidades</td></tr>`
+        item.proficiencias.forEach((x, index) => Template(x, index, 'proficiencias'))
+        newHTML += `</table><table class="w-100"><tr><td colspan="7" width="365px">Ataque</td></tr>`
+
+        item.ataque.forEach((x, index) => {
+            newHTML += ` <tr>
+            <div><td width="10%"> <img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonDesvantagemContainer-${index}"> </td>
+            <td width="10%"> <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonContainer-${index}"> </td>
+            <td width="10%"> <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonVantagemContainer-${index}"></td>
+            <div><td width="40%"><input class="fundoPretoDois fontesLegais" id="${idName}nomeataque-${index}"></td>
+            <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}modataque-${index}"></td>
+            <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}alocataque-${index}"></td>
+            <td width="10%"><input class="fundoPretoDois fontesLegais" id="${idName}totalataque-${index}"></td>
+            <td width="10%"><button class="bg-dark" id="${idName}ataqueClose-${index}">X</button></td></tr>`
+        })
+
+        newHTML += `</table><div class="botaoAdicionarContainer">
+        <button class="bg-dark" id="${idName}ataqueAdd">+</button>
+        </div>`
+        elementoPai.innerHTML = newHTML
+
+        const propriedades = ["proficiencias", "savingThrow", "ataque"]
+        propriedades.forEach(y => {
+            item[y].forEach((x, index) => {
+
+                const modInput: any = document.querySelector(`#${idName}mod${y}-${index}`)
+                modInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item[y][index], 'modificador', idName)
+                })
+                modInput.value = x.modificador || ''
+
+                const alocInput: any = document.querySelector(`#${idName}aloc${y}-${index}`)
+                alocInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item[y][index], 'alocado', idName)
+                })
+                alocInput.value = x.alocado || ''
+
+                const totalInput: any = document.querySelector(`#${idName}total${y}-${index}`)
+                totalInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item[y][index], 'valor', idName)
+                })
+                totalInput.value = x.valor || ''
+
+                if (y === 'ataque') {
+                    const nomeInput: any = document.querySelector(`#${idName}nome${y}-${index}`)
+                    nomeInput.addEventListener("keyup", (event) => {
+                        ficha.salvarDadosTabela(event, item[y][index], 'nome', idName)
+                    })
+                    nomeInput.value = x.nome || ''
+
+                    const closeButton: any = document.querySelector(`#${idName}ataqueClose-${index}`)
+                    closeButton.addEventListener("click", (event) => {
+                        ficha.apagarElementoArrayTabela(item[y], index, idName)
+                    })
+                }
+
+                const dadoDesvantagemButton: any = document.querySelector(`#${idName}${y}buttonDesvantagemContainer-${index}`)
+                dadoDesvantagemButton.addEventListener("click", (event) => {
+                    ficha.gerarDado(x, 'desvantagem', 2, x.nome, description)
+                })
+                const dadoButton: any = document.querySelector(`#${idName}${y}buttonContainer-${index}`)
+                dadoButton.addEventListener("click", (event) => {
+                    ficha.gerarDado(x, 'normal', 1, x.nome, description)
+                })
+                const dadoVantagemButton: any = document.querySelector(`#${idName}${y}buttonVantagemContainer-${index}`)
+                dadoVantagemButton.addEventListener("click", (event) => {
+                    ficha.gerarDado(x, 'vantagem', 2, x.nome, description)
+                })
+            })
+
+        })
+        const addButton: any = document.querySelector(`#${idName}ataqueAdd`)
+        addButton.addEventListener("click", (event) => {
+            ficha.adicionarElementoArrayTabela(item.ataque)
+        })
+
+    }
+
+    private imprimirInventario() {
+        const elementoPai = document.querySelector("#inventario")
+        let newHTML = `<thead class="fontesLegais">
+                <td width=95% >Nome</td>
+                <td width=5%>Peso</td>
+                </thead>`
+        this.inventario.forEach((x, index) => {
+            newHTML += ` <tr>
+                <td><input class="fundoPretoDois fontesLegais fonteBonita" id="nomeInventario-${index}" onkeyup="ficha.salvarLocalStorage(event, 'nome', ${index},'inventario')"></td>
+                <td><input class="fundoPretoDois fontesLegais" id="pesoInventario-${index}" onkeyup="ficha.salvarLocalStorage(event, 'peso', ${index},'inventario')"></td>
+                <td><button class="bg-dark" onclick="ficha.apagarElementoArray(${index},'inventario')">X</button></td>
+                </tr> `
+        })
+        elementoPai.innerHTML = newHTML
+        this.inventario.forEach((x, index) => {
+            const nomeInput: any = document.querySelector(`#nomeInventario-${index}`)
+            nomeInput.value = x.nome || ''
+            const pesoInput: any = document.querySelector(`#pesoInventario-${index}`)
+            pesoInput.value = x.peso || ''
+        })
+    }
+
+    private imprimirFicha() {
+        this.imprimirAtributos()
+        this.imprimirCombate()
+        this.imprimirProficiencias('Habilidades', this.habilidades, 'habilidades')
+        if (this.petSelecionado !== null) {
+            this.imprimirProficiencias('Pets', this.pets.find(x => x.nome === this.petSelecionado), 'pets', this.petSelecionado)
+        }
+        this.imprimirInventario()
+        this.imprimirGenericRoll()
+        this.imprimirListaPets()
+
+        const Input: any = document.querySelector(`#vidaInput`)
+        Input.value = this.vida.min + '/' + this.vida.max
+
+        const Input2: any = document.querySelector(`#vidaTempInput`)
+        Input2.value = this.vida.temporaria
+
+        const camposTexto = [["jogadorInput", this.dados.nomeJogador], ["nomeInput", this.dados.nomePersonagem], ["idadeInput", this.dados.idade], ["profissaoInput", this.dados.profissao], ["generoInput", this.dados.genero], ["origemInput", this.dados.origem], ["notasTexto", this.notas]]
+        camposTexto.forEach(x => {
+            const elemento: any = document.querySelector(`#${x[0]}`)
+            elemento.value = x[1]
+        })
+
+        const status = ["armorClass", "movimento", "spellsSlots", "profBonus", "hitDiceValue", "hitDiceQuantity"]
+        status.forEach((x: string) => {
+            const Input: any = document.querySelector(`#${x}Input`)
+            Input.value = this[x]
+        })
+
+        const checkboxStatus = ["morrendo", "inconsciente", "ferido"]
+        checkboxStatus.forEach((x: string) => {
+            const Input: any = document.querySelector(`#status${x}`)
+            Input.checked = this[x]
+        })
+    }
+
+    imprimirListaPets() {
+        //this.nomePet[document.querySelector('select').selectedIndex]
+        const elementoPai = document.querySelector(".petsSelect")
+        let newHTML = ''
+        this.pets.forEach(x => {
+            newHTML += `<option value="${x.nome}">${x.nome}</option>`
+        })
+        elementoPai.innerHTML = newHTML;
+        (elementoPai as any).value = this.petSelecionado
+    }
+
+    adicionarPet() {
+        const elementoPai = document.querySelector('.petsSelect')
+        var opcaoNova = document.createElement('option')
+        const promptText = prompt("Nome do Pet")
+        if (promptText === null) return
+        opcaoNova.textContent = promptText;
+        this.pets.push({
+            nome: opcaoNova.textContent,
+            proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
+            savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
+            ataque: ataque.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 }))
+        })
+        elementoPai.appendChild(opcaoNova);
+        localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets))
+        this.petSelecionado = opcaoNova.textContent
+        this.imprimirFicha()
+    }
+
+    excluirPet() {
+        const elementoPai = document.querySelector('select')
+        var opcaoExcluir = elementoPai.options[elementoPai.selectedIndex];
+        this.pets.splice(this.pets.findIndex(x => x.nome === opcaoExcluir.value), 1)
+        elementoPai.removeChild(opcaoExcluir);
+        localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets))
+        this.petSelecionado = this.pets[0]?.nome || null
+        document.querySelector(".containerPets").innerHTML = ''
+        this.imprimirFicha()
+    }
+
+    selecionarPet(e) {
+        this.petSelecionado = e.target.value
+        this.imprimirProficiencias('Pets', this.pets.find(x => x.nome === this.petSelecionado), 'pets')
+    }
+
+    adicionarElementoArray(property: string) {
+        this[property].push({})
+        this.imprimirFicha()
+    }
+
+    adicionarElementoArrayTabela(item: any) {
+        item.push({})
+        this.imprimirFicha()
+    }
+
+    apagarElementoArrayTabela(item: any, index: number, title: string) {
+        item.splice(index, 1)
+        localStorage.setItem(`${this.id}_${title}`, JSON.stringify(this[title]))
+        this.imprimirFicha()
+    }
+
+    apagarElementoArray(index: number, property: string) {
+        this[property].splice(index, 1)
+        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]))
+        this.imprimirFicha()
+    }
+
+    salvarDadosPessoais(e: any, seletor: string) {
+        this.dados[seletor] = e.target.value
+        localStorage.setItem(`${this.id}_dados`, JSON.stringify(this.dados))
+    }
+
+    salvarStatus(e: any, property: string) {
+        this[property] = e.target.value
+        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]))
+    }
+
+    salvarLocalStorage(e: any, seletor: string, index: number, property: string) {
+        this[property][index][seletor] = e.target.value
+        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]))
+    }
+    salvarDadosTabela(e: any, item: any, property: string, titulo: string) {
+        item[property] = e.target.value
+        localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]))
+    }
+
+    mudarCheckbox(e: any, text: string) {
+        this[text] = e.target.checked
+        localStorage.setItem(`${this.id}_${text}`, JSON.stringify(this[text]))
+    }
+
+    mudarCaracteristica(e: any) {
+        this.vida.min = e.target.value.split('/')[0]
+        this.vida.max = e.target.value.split('/')[1]
+        localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida))
+        this.salvarStatusFirebase()
+    }
+
+    mudarVidaTemp(e: any) {
+        this.vida.temporaria = e.target.value
+        localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida))
+        this.salvarStatusFirebase()
+    }
+
+    private salvarStatusFirebase() {
+        const batch = db.batch()
+        const collection = db.collection("Jogadores").doc(this.id)
+        batch.update(collection, { vida: this.vida })
+        batch.commit()
+    }
+
+    private salvarDadoFirebase(dadosGirados: Array<{ value: number, modificador?: number }>, titulo: string, diceType: string, rollType: string = null, petName: string) {
+        const batch = this.db.batch()
+        const dadoRef = this.db.collection("Jogadores").doc("Dado");
+        const dadoMudado = {
+            idDocumento: this.id,
+            dadosGirados,
+            titulo,
+            diceType,
+            rollType,
+            petName,
+            id: (new Date()).getTime()
+        }
+        batch.update(dadoRef, dadoMudado)
+        batch.commit()
+    }
+
+    gerarDado(item: any, rollType: string, times: number, title: string, petName: string = null) {
+        let newHTML = ''
+        const dadosGirados: Array<{
+            value: number
+            modificador: number
+        }> = []
+        const resultados = []
+        for (let i = 0; i < times; i++) {
+            dadosGirados.push({
+                value: Math.floor(Math.random() * 20) + 1,
+                modificador: parseInt(item.valor)
+            })
+
+            if (dadosGirados[i].value == 20) {
+                dadosGirados[i].modificador += parseInt(this.profBonus)
+            }
+            else if (dadosGirados[i].value == 1) {
+                dadosGirados[i].modificador -= parseInt(this.profBonus)
+            }
+            resultados.push(dadosGirados[i].value + dadosGirados[i].modificador)
+            newHTML += this.textoModal(String(dadosGirados[i].value), String(resultados[i]))
+        }
+
+
+        this.mudarModal(newHTML, title + (petName !== null ? ' - ' + petName : ''))
+        this.salvarDadoFirebase(dadosGirados, title, 'Generico', rollType, petName)
+    }
+
+    gerarDadoCombate(index: number, property: string = 'combate', title: string = 'Combate') {
+        let result: Array<{
+            value: number
+        }> = []
+        result.push({
+            value: 0
+        })
+        let somaString: Array<string> = []
+        const somaLista = this[property][index].dados.split("+")
+        somaLista.forEach(q => {
+            const itemSeparado = q.split("d")
+            if (itemSeparado.length != 1) {
+                for (let i = 0; i < parseInt(itemSeparado[0]); i++) {
+                    const dadoGirado = Math.floor(Math.random() * parseInt(itemSeparado[1])) + 1
+                    somaString.push(String(dadoGirado))
+                    result[0].value += dadoGirado
+                }
+            }
+            else {
+                result[0].value += parseInt(itemSeparado[0])
+                somaString.push(itemSeparado[0])
+            }
+        })
+        title = (property === 'combate') ? title : this[property][index].nome
+        this.mudarModal(this.textoModal(somaString.join("+"), String(result[0].value), 'Dados'), title)
+        this.salvarDadoFirebase(result, title, property, null, null)
+    }
+
+    private textoModal(dado: string, resultado: string, dadoTexto: string = "Dados") {
+        return (`<div>${dadoTexto}: <p class="text-white" id="numeroDado">${dado}</p>
+        Resultado: <p class="text-white" id="resultadoDado">${resultado}</p></div>`)
+    }
+
+    private mudarModal(html: string, titulo: string) {
+
+        const containerResultados = document.querySelector('#modalResultadoDadosContainer')
+        const tituloResultados = document.querySelector('#resultadoTitulo')
+        tituloResultados.innerHTML = `${titulo}`
+        containerResultados.innerHTML = html
+    }
+}
+
+declare var db: any
+const usuario: any = new URLSearchParams(window.location.search).get('usuario')
+const ficha = new Ficha(usuario, db)
