@@ -2,7 +2,6 @@ const savingThrow = ["Força", "Destreza", "Constituição", "Inteligência", "S
 const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Ataque"];
 const proficiencias = ["Acrobacia", "Arcanismo", "Atletismo", "Enganação", "Futividade", "História", "Intimidação", "Intuição", "Investigação", "Lidar com animais", "Manejo", "Medicina", "Natureza", "Percepção", "Performance", "Persuasão", "Religião", "Sobrevivência"];
 const ataque = [""];
-const nomePet = [""];
 class Ficha {
     constructor(id, db) {
         this.id = id;
@@ -51,9 +50,9 @@ class Ficha {
         let newHTML = '';
         this.atributos.forEach((x, index) => {
             newHTML += `<div class="d-flex flex-column align-items-center classeFlexDois">
-                        <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos')">
-                        <div><img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos','desvantagem',2)">
-                        <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(${index},'atributos','vantagem',2)">
+                        <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(ficha.atributos[${index}],'normal', 1, '${x.nome}', null)">
+                        <div><img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(ficha.atributos[${index}],'desvantagem', 2, '${x.nome}', null)">
+                        <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" onclick="ficha.gerarDado(ficha.atributos[${index}],'vantagem', 2, '${x.nome}', null)">
                         </div><span class="d-block">${x.nome}</span>
                         <input class="fundoPreto" id="atributos${index}" onkeyup="ficha.salvarLocalStorage(event,'valor',${index},'atributos')">
             </div>`;
@@ -116,7 +115,7 @@ class Ficha {
             dadosInput.value = x.dados || '';
         });
     }
-    imprimirProficiencias(seletorTabela, item, idName, description = null) {
+    imprimirProficiencias(seletorTabela, item, idName, nomePet = null) {
         const elementoPai = document.querySelector(`.container${seletorTabela}`);
         let newHTML = `<table>
                 <tr><td colspan="7">Saving Throws</td></tr>`;
@@ -181,18 +180,22 @@ class Ficha {
                 }
                 const dadoDesvantagemButton = document.querySelector(`#${idName}${y}buttonDesvantagemContainer-${index}`);
                 dadoDesvantagemButton.addEventListener("click", (event) => {
-                    ficha.gerarDado(x, 'desvantagem', 2, x.nome, description);
+                    ficha.gerarDado(x, 'desvantagem', 2, x.nome, nomePet);
                 });
                 const dadoButton = document.querySelector(`#${idName}${y}buttonContainer-${index}`);
                 dadoButton.addEventListener("click", (event) => {
-                    ficha.gerarDado(x, 'normal', 1, x.nome, description);
+                    ficha.gerarDado(x, 'normal', 1, x.nome, nomePet);
                 });
                 const dadoVantagemButton = document.querySelector(`#${idName}${y}buttonVantagemContainer-${index}`);
                 dadoVantagemButton.addEventListener("click", (event) => {
-                    ficha.gerarDado(x, 'vantagem', 2, x.nome, description);
+                    ficha.gerarDado(x, 'vantagem', 2, x.nome, nomePet);
                 });
             });
         });
+        if (nomePet) {
+            const inputPet = document.querySelector('.inputProficienciaPet');
+            inputPet.value = item.proficienciaBonus;
+        }
         const addButton = document.querySelector(`#${idName}ataqueAdd`);
         addButton.addEventListener("click", (event) => {
             ficha.adicionarElementoArrayTabela(item.ataque);
@@ -250,7 +253,6 @@ class Ficha {
         });
     }
     imprimirListaPets() {
-        //this.nomePet[document.querySelector('select').selectedIndex]
         const elementoPai = document.querySelector(".petsSelect");
         let newHTML = '';
         this.pets.forEach(x => {
@@ -268,6 +270,7 @@ class Ficha {
         opcaoNova.textContent = promptText;
         this.pets.push({
             nome: opcaoNova.textContent,
+            proficienciaBonus: 0,
             proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             ataque: ataque.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 }))
@@ -290,7 +293,7 @@ class Ficha {
     }
     selecionarPet(e) {
         this.petSelecionado = e.target.value;
-        this.imprimirProficiencias('Pets', this.pets.find(x => x.nome === this.petSelecionado), 'pets');
+        this.imprimirFicha();
     }
     adicionarElementoArray(property) {
         this[property].push({});
@@ -321,6 +324,10 @@ class Ficha {
     salvarLocalStorage(e, seletor, index, property) {
         this[property][index][seletor] = e.target.value;
         localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]));
+    }
+    salvarLocalStoragePet(e) {
+        this.pets.find(x => x.nome === this.petSelecionado).proficienciaBonus = parseInt(e.target.value);
+        localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets));
     }
     salvarDadosTabela(e, item, property, titulo) {
         item[property] = e.target.value;
@@ -372,10 +379,21 @@ class Ficha {
                 modificador: parseInt(item.valor)
             });
             if (dadosGirados[i].value == 20) {
-                dadosGirados[i].modificador += parseInt(this.profBonus);
+                if (petName == null) {
+                    dadosGirados[i].modificador += parseInt(this.profBonus);
+                }
+                else {
+                    dadosGirados[i].modificador += this.pets.find(x => x.nome === petName).proficienciaBonus;
+                }
             }
             else if (dadosGirados[i].value == 1) {
-                dadosGirados[i].modificador -= parseInt(this.profBonus);
+                if (petName == null) {
+                    dadosGirados[i].modificador -= parseInt(this.profBonus);
+                }
+                else {
+                    console.log(dadosGirados[i].modificador, this.pets.find(x => x.nome === petName).proficienciaBonus);
+                    dadosGirados[i].modificador -= this.pets.find(x => x.nome === petName).proficienciaBonus;
+                }
             }
             resultados.push(dadosGirados[i].value + dadosGirados[i].modificador);
             newHTML += this.textoModal(String(dadosGirados[i].value), String(resultados[i]));

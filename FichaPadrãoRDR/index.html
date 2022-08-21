@@ -220,12 +220,16 @@
         </div>
         <div class="quadradoVermelho aBorda">
             <div class="cemPorcenta">
-                <span>
+                <span class="d-flex flex-column">
                     <h3> Pets </h3>
                     <hr class="borderColor">
-                    <select class="bg-dark petsSelect" onchange="ficha.selecionarPet(event)"></select>
-                    <button class="bg-dark" onclick="ficha.adicionarPet()">+</button>
-                    <button class="bg-dark" onclick="ficha.excluirPet()">x</button>
+                    <div class="d-flex justify-content-center align-items-center petSelectorContainer">
+                        <select class="bg-dark petsSelect mx-1" onchange="ficha.selecionarPet(event)"></select>
+                        <button class="bg-dark " onclick="ficha.adicionarPet()">+</button>
+                        <button class="bg-dark" onclick="ficha.excluirPet()">x</button>
+                        <input class="fundoPretoDois fontesLegais inputProficienciaPet"
+                            onkeyup="ficha.salvarLocalStoragePet(event)">
+                    </div>
                 </span>
             </div>
             <div>

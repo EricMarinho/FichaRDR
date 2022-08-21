@@ -460,3 +460,12 @@ td {
     background-color:#016310;
     opacity: 0.7;
 }
+
+.inputProficienciaPet{
+    width: 8%;
+    margin-left: 40px;
+}
+
+.petSelectorContainer{
+    padding-left: 110px;
+}
