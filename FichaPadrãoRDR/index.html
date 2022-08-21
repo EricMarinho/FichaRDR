@@ -131,7 +131,7 @@
             <div class="justify-content-center d-flex" id="statusFicha">
                 <div class="d-flex flex-column align-items-center classeFlex">
                     <span class="d-block">Armor Class</span>
-                    <input class="fundoPreto" id="armorClassInput" onkeyup="ficha.salvarStatus(event,'armorClass')">
+                    <input class="fundoPreto" id="armorClassInput" onblur="ficha.mudarArmorClass(event)">
                 </div>
                 <div class="d-flex flex-column align-items-center classeFlex">
                     <span class="d-block">Movimento</span>

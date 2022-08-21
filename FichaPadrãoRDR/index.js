@@ -348,6 +348,17 @@ class Ficha {
         localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida));
         this.salvarStatusFirebase();
     }
+    mudarArmorClass(e) {
+        this.armorClass = e.target.value;
+        localStorage.setItem(`${this.id}_armorClass`, JSON.stringify(this.armorClass));
+        this.salvarArmorClassFirebase();
+    }
+    salvarArmorClassFirebase() {
+        const batch = db.batch();
+        const collection = db.collection("Jogadores").doc(this.id);
+        batch.update(collection, { armorClass: this.armorClass });
+        batch.commit();
+    }
     salvarStatusFirebase() {
         const batch = db.batch();
         const collection = db.collection("Jogadores").doc(this.id);

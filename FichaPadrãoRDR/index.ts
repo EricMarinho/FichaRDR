@@ -455,6 +455,19 @@ class Ficha {
         this.salvarStatusFirebase()
     }
 
+    mudarArmorClass(e: any) {
+        this.armorClass = e.target.value
+        localStorage.setItem(`${this.id}_armorClass`, JSON.stringify(this.armorClass))
+        this.salvarArmorClassFirebase()
+    }
+
+    private salvarArmorClassFirebase(){
+        const batch = db.batch()
+        const collection = db.collection("Jogadores").doc(this.id)
+        batch.update(collection, {armorClass: this.armorClass})
+        batch.commit()
+    }
+
     private salvarStatusFirebase() {
         const batch = db.batch()
         const collection = db.collection("Jogadores").doc(this.id)
