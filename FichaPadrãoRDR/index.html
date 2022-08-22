@@ -138,7 +138,7 @@
                     <input class="fundoPreto" id="movimentoInput" onkeyup="ficha.salvarStatus(event,'movimento')">
                 </div>
                 <div class="d-flex flex-column align-items-center classeFlex">
-                    <span class="d-block">Spells Slots</span>
+                    <span class="d-block">Percepção Passiva</span>
                     <input class="fundoPreto" id="spellsSlotsInput" onkeyup="ficha.salvarStatus(event,'spellsSlots')">
                 </div>
                 <div class="d-flex flex-column align-items-center classeFlex">
@@ -165,18 +165,22 @@
             <div class="justify-content-evenly d-flex mx-3 pulaLinha " id="atributos">
             </div>
         </div>
-        <div class="quadradoAzul aBorda">
+        <div class="quadradoVermelho aBorda">
             <div class="cemPorcenta">
                 <span>
-                    <h3> Combate </h3>
+                    <h3> Inventário </h3>
                     <hr class="borderColor">
                 </span>
             </div>
             <div class="menosPorcenta">
-                <table id="combate">
+                <table id="inventario">
+                    <thead class="fontesLegais">
+                        <td width=95%>Nome</td>
+                        <td width=5%>Peso</td>
+                    </thead>
                 </table>
                 <div class="botaoAdicionarContainer">
-                    <button class="bg-dark" onclick="ficha.adicionarElementoArray('combate')">+</button>
+                    <button class="bg-dark" onclick="ficha.adicionarElementoArray('inventario')">+</button>
                 </div>
             </div>
         </div>
@@ -206,15 +210,15 @@
         <div class="quadradoAzul aBorda">
             <div class="cemPorcenta">
                 <span>
-                    <h3> Rolagens Genéricas </h3>
+                    <h3> Combate </h3>
                     <hr class="borderColor">
                 </span>
             </div>
             <div class="menosPorcenta">
-                <table id="genericRoll">
+                <table id="combate">
                 </table>
                 <div class="botaoAdicionarContainer">
-                    <button class="bg-dark" onclick="ficha.adicionarElementoArray('genericRoll')">+</button>
+                    <button class="bg-dark" onclick="ficha.adicionarElementoArray('combate')">+</button>
                 </div>
             </div>
         </div>
@@ -228,7 +232,12 @@
                         <button class="bg-dark " onclick="ficha.adicionarPet()">+</button>
                         <button class="bg-dark" onclick="ficha.excluirPet()">x</button>
                         <input class="fundoPretoDois fontesLegais inputProficienciaPet"
-                            onkeyup="ficha.salvarLocalStoragePet(event)">
+                            onkeyup="ficha.salvarLocalStoragePet(event,'proficienciaBonus')">
+                        <div class="inputVidaPetContainer">
+                            <span>Vida:</span>
+                            <input class="fundoPretoDois fontesLegais inputVidaPet"
+                                onkeyup="ficha.salvarLocalStoragePet(event,'vida')">
+                        </div>
                     </div>
                 </span>
             </div>
@@ -251,23 +260,31 @@
         <div class="quadradoAzul aBorda">
             <div class="cemPorcenta">
                 <span>
-                    <h3> Inventário </h3>
+                    <h3> Rolagens Genéricas </h3>
                     <hr class="borderColor">
                 </span>
             </div>
             <div class="menosPorcenta">
-                <table id="inventario">
-                    <thead class="fontesLegais">
-                        <td width=95%>Nome</td>
-                        <td width=5%>Peso</td>
-                    </thead>
+                <table id="genericRoll">
                 </table>
                 <div class="botaoAdicionarContainer">
-                    <button class="bg-dark" onclick="ficha.adicionarElementoArray('inventario')">+</button>
+                    <button class="bg-dark" onclick="ficha.adicionarElementoArray('genericRoll')">+</button>
                 </div>
             </div>
         </div>
-        <div class="quadrado aBorda">
+        <div class="quadradoVermelho aBorda">
+            <div class="cemPorcenta">
+                <span>
+                    <h3> Magias e Outros </h3>
+                    <hr class="borderColor">
+                </span>
+            </div>
+            <div class="menosPorcenta">
+                <table id="magias">
+                </table>
+            </div>
+        </div>
+        <div class="quadradoAzul aBorda">
             <div class="cemPorcenta tamanho">
                 <span>
                     <h3>Notas</h3>

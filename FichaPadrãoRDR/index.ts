@@ -14,6 +14,8 @@ const savingThrow = ["Força", "Destreza", "Constituição", "Inteligência", "S
 const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Ataque"]
 const proficiencias = ["Acrobacia", "Arcanismo", "Atletismo", "Enganação", "Futividade", "História", "Intimidação", "Intuição", "Investigação", "Lidar com animais", "Manejo", "Medicina", "Natureza", "Percepção", "Performance", "Persuasão", "Religião", "Sobrevivência"]
 const ataque = [""]
+const nivel = ["Cantrip", "1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º"]
+
 class Ficha {
     private id: string
     private db: any
@@ -40,6 +42,18 @@ class Ficha {
     private hitDiceValue: string
     private hitDiceQuantity: string
     private petSelecionado: string | null
+    private spellsSlotsArray: Array<{
+        nivel: string
+        quantidade: string
+        indice: number
+        magias: Array<{
+            nome: string
+            range: string
+            nivel: string
+            castingTime: string
+            duracao: string
+        }>
+    }>
     private atributos: Array<{
         nome: string
         valor: string
@@ -60,7 +74,8 @@ class Ficha {
     }
     private pets: Array<{
         nome: string
-        proficienciaBonus: number 
+        vida: string
+        proficienciaBonus: number
         savingThrow: Array<IHabilidades>
         ataque: Array<IHabilidades>
         proficiencias: Array<IHabilidades>
@@ -99,6 +114,12 @@ class Ficha {
         this.hitDiceQuantity = localStorage.getItem(`${id}_hitDiceQuantity`) ? JSON.parse(localStorage.getItem(`${id}_hitDiceQuantity`) as string) : '0'
         this.atributos = localStorage.getItem(`${id}_atributos`) ? JSON.parse(localStorage.getItem(`${id}_atributos`) as string) : atributos.map(x => ({ nome: x, valor: 0 }))
         this.combate = localStorage.getItem(`${id}_combate`) ? JSON.parse(localStorage.getItem(`${id}_combate`) as string) : []
+        this.spellsSlotsArray = localStorage.getItem(`${id}_spellsSlotsArray`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlotsArray`) as string) : nivel.map((x,index) => ({
+                nivel: x, 
+                quantidade: '0',
+                indice: index,
+                magias: []
+        }))
         this.genericRoll = localStorage.getItem(`${id}_genericRoll`) ? JSON.parse(localStorage.getItem(`${id}_genericRoll`) as string) : []
         this.habilidades = localStorage.getItem(`${id}_habilidades`) ? JSON.parse(localStorage.getItem(`${id}_habilidades`) as string) : {
             proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
@@ -276,14 +297,84 @@ class Ficha {
 
         })
 
-        if(nomePet){    
-            const inputPet: any = document.querySelector('.inputProficienciaPet')
-            inputPet.value = item.proficienciaBonus
+        if (nomePet) {
+            const inputProficienciaPet: any = document.querySelector('.inputProficienciaPet')
+            inputProficienciaPet.value = item.proficienciaBonus
+            const inputVidaPet: any = document.querySelector('.inputVidaPet')
+            inputVidaPet.value = item.vida
         }
 
         const addButton: any = document.querySelector(`#${idName}ataqueAdd`)
         addButton.addEventListener("click", (event) => {
             ficha.adicionarElementoArrayTabela(item.ataque)
+        })
+    }
+
+    imprimirListaMagias() {
+        const elementoPai = document.querySelector("#magias")
+        let newHTML = ''
+        newHTML = `<thead class="fontesLegais">
+                <td width=55% >Nome</td>
+                <td width=10%>Rng</td>
+                <td width=10%>Lv</td>
+                <td width=10%>Cast</td>
+                <td width=10%>Tempo</td>
+                <td width=5%></td>
+                </thead>`
+        
+        this.spellsSlotsArray.forEach((x, index) => {
+            newHTML += /*html*/ `<table>
+            <tr>    
+                <td colspan="7">
+                    <div class="inputQuantidadeSpellSlotContainer">                
+                        <span>${x.nivel}</span>
+                        <div class="inputQuantidadeSpellSlotContainer">
+                            <input class="fundoPretoDois fontesLegais inputQuantidadeSpellSlot" id="quantidadespellsSlotsArray-${index}" onkeyup="ficha.salvarLocalStorage(event, 'quantidade', ${index}, 'spellsSlotsArray')">
+                            <button class="bg-dark" id="botaoAdicionarSpell-${index}">+</button>
+                        </div>
+                    </div>
+                </td>
+            </tr>`
+            x.magias.forEach((y, index) => {
+                newHTML += /*html*/ `
+                    <tr>
+                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasNome-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'nome', ${y})"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasRng-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'range', ${y})"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasLv-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'nivel', ${y})"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasCast-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'castingTime', ${y})"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasTempo-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'duracao', ${y})"></td>
+                        <td><button class="bg-dark" id="${x.indice}-botaoExcluirSpell-${index}">X</button></td>
+                    </tr>`
+                })
+            newHTML += /*html*/ `</table>`
+        })
+        elementoPai.innerHTML = newHTML
+        this.spellsSlotsArray.forEach((x, index) => {
+            const nivelInput: any = document.querySelector(`#quantidadespellsSlotsArray-${index}`)
+            nivelInput.value = x.quantidade || ''
+            x.magias.forEach((y, index) => {
+                const nomeInput: any = document.querySelector(`#${x.indice}-magiasNome-${index}`)
+                nomeInput.value = y.nome || ''
+                const rngInput: any = document.querySelector(`#${x.indice}-magiasRng-${index}`)
+                rngInput.value = y.range || ''
+                const lvInput: any = document.querySelector(`#${x.indice}-magiasLv-${index}`)
+                lvInput.value = y.nivel || ''
+                const castInput: any = document.querySelector(`#${x.indice}-magiasCast-${index}`)
+                castInput.value = y.castingTime || ''
+                const tempoInput: any = document.querySelector(`#${x.indice}-magiasTempo-${index}`)
+                tempoInput.value = y.duracao || ''
+
+                const botaoExcluirSpell: any = document.querySelector(`#${x.indice}-botaoExcluirSpell-${index}`)
+                botaoExcluirSpell.addEventListener("click", (event) => {
+                    ficha.apagarElementoArrayTabela(x.magias, index, 'spellsSlotsArray')
+                })
+
+            })
+
+            const botaoAdicionarSpell: any = document.querySelector(`#botaoAdicionarSpell-${index}`)
+            botaoAdicionarSpell.addEventListener("click", (event) => {
+                ficha.adicionarElementoArrayTabela(x.magias)
+            })
         })
     }
 
@@ -319,6 +410,7 @@ class Ficha {
         this.imprimirInventario()
         this.imprimirGenericRoll()
         this.imprimirListaPets()
+        this.imprimirListaMagias()
 
         const Input: any = document.querySelector(`#vidaInput`)
         Input.value = this.vida.min + '/' + this.vida.max
@@ -364,6 +456,7 @@ class Ficha {
         this.pets.push({
             nome: opcaoNova.textContent,
             proficienciaBonus: 0,
+            vida: '',
             proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             ataque: ataque.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 }))
@@ -427,14 +520,19 @@ class Ficha {
         localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]))
     }
 
-    salvarLocalStoragePet(e: any) {
-        this.pets.find(x => x.nome === this.petSelecionado).proficienciaBonus = parseInt(e.target.value)
+    salvarLocalStoragePet(e: any, property: string) {
+        this.pets.find(x => x.nome === this.petSelecionado)[property] = (property === 'proficienciaBonus') ? parseInt(e.target.value) : e.target.value
         localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets))
     }
 
     salvarDadosTabela(e: any, item: any, property: string, titulo: string) {
         item[property] = e.target.value
         localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]))
+    }
+
+    salvarLocalStorageMagia(e: any, property: string, item: any) {
+        item[property] = e.target.value
+        localStorage.setItem(`${this.id}_${item}`, JSON.stringify(this[item]))
     }
 
     mudarCheckbox(e: any, text: string) {
@@ -461,10 +559,10 @@ class Ficha {
         this.salvarArmorClassFirebase()
     }
 
-    private salvarArmorClassFirebase(){
+    private salvarArmorClassFirebase() {
         const batch = db.batch()
         const collection = db.collection("Jogadores").doc(this.id)
-        batch.update(collection, {armorClass: this.armorClass})
+        batch.update(collection, { armorClass: this.armorClass })
         batch.commit()
     }
 
@@ -504,19 +602,18 @@ class Ficha {
                 modificador: parseInt(item.valor)
             })
             if (dadosGirados[i].value == 20) {
-                if(petName == null){
+                if (petName == null) {
                     dadosGirados[i].modificador += parseInt(this.profBonus)
                 }
-                else{
+                else {
                     dadosGirados[i].modificador += this.pets.find(x => x.nome === petName).proficienciaBonus
                 }
             }
             else if (dadosGirados[i].value == 1) {
-                if(petName == null){
+                if (petName == null) {
                     dadosGirados[i].modificador -= parseInt(this.profBonus)
                 }
-                else{
-                    console.log(dadosGirados[i].modificador, this.pets.find(x => x.nome === petName).proficienciaBonus)
+                else {
                     dadosGirados[i].modificador -= this.pets.find(x => x.nome === petName).proficienciaBonus
                 }
             }

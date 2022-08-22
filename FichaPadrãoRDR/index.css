@@ -21,7 +21,7 @@
 
 .bg {
     width: 100vw;
-    height: 315vh;
+    height: 415vh;
     background-color: black;
     position: absolute;
     z-index: -1;
@@ -466,6 +466,24 @@ td {
     margin-left: 40px;
 }
 
+.inputVidaPetContainer{
+    display: flex;
+    width: 70px;
+    position: absolute;
+    left: 200px;
+}
+
 .petSelectorContainer{
     padding-left: 110px;
+}
+
+.inputQuantidadeSpellSlotContainer{
+    display: flex;
+    justify-content : space-between;
+    padding-left: 10px;
+}
+.inputQuantidadeSpellSlot{
+    width: 30px;
+    position: relative;
+    margin-right: 10px;
 }
