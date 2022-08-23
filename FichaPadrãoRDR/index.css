@@ -467,8 +467,7 @@ td {
 
 .inputVidaPetContainer{
     display: flex;
-    width: 70px;
-   
+    width: 70px;  
 }
 
 .petSelectorContainer{
