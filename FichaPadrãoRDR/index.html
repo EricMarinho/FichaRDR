@@ -227,17 +227,19 @@
                 <span class="d-flex flex-column">
                     <h3> Pets </h3>
                     <hr class="borderColor">
-                    <div class="d-flex justify-content-center align-items-center petSelectorContainer">
-                        <select class="bg-dark petsSelect mx-1" onchange="ficha.selecionarPet(event)"></select>
-                        <button class="bg-dark " onclick="ficha.adicionarPet()">+</button>
-                        <button class="bg-dark" onclick="ficha.excluirPet()">x</button>
-                        <input class="fundoPretoDois fontesLegais inputProficienciaPet"
-                            onkeyup="ficha.salvarLocalStoragePet(event,'proficienciaBonus')">
+                    <div class="petSelectorContainer">
                         <div class="inputVidaPetContainer">
                             <span>Vida:</span>
                             <input class="fundoPretoDois fontesLegais inputVidaPet"
                                 onkeyup="ficha.salvarLocalStoragePet(event,'vida')">
                         </div>
+                        <div>
+                            <select class="bg-dark petsSelect mx-1" onchange="ficha.selecionarPet(event)"></select>
+                            <button class="bg-dark " onclick="ficha.adicionarPet()">+</button>
+                            <button class="bg-dark" onclick="ficha.excluirPet()">x</button>
+                        </div>
+                        <input class="fundoPretoDois fontesLegais inputProficienciaPet"
+                            onkeyup="ficha.salvarLocalStoragePet(event,'proficienciaBonus')">  
                     </div>
                 </span>
             </div>

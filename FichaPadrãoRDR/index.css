@@ -462,18 +462,20 @@ td {
 
 .inputProficienciaPet{
     width: 8%;
-    margin-left: 40px;
+    margin-right: 13px;
 }
 
 .inputVidaPetContainer{
     display: flex;
     width: 70px;
-    position: absolute;
-    left: 200px;
+   
 }
 
 .petSelectorContainer{
-    padding-left: 110px;
+    display: flex;
+    width: 100%;
+    justify-content: space-around;
+    align-items: center;
 }
 
 .inputQuantidadeSpellSlotContainer{
