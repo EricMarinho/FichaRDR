@@ -11,7 +11,7 @@ interface IHabilidades {
 }
 
 const savingThrow = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"]
-const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Ataque"]
+const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Acerto"]
 const proficiencias = ["Acrobacia", "Arcanismo", "Atletismo", "Enganação", "Futividade", "História", "Intimidação", "Intuição", "Investigação", "Lidar com animais", "Manejo", "Medicina", "Natureza", "Percepção", "Performance", "Persuasão", "Religião", "Sobrevivência"]
 const ataque = [""]
 const nivel = ["Cantrip", "1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º"]
@@ -45,7 +45,6 @@ class Ficha {
     private spellsSlotsArray: Array<{
         nivel: string
         quantidade: string
-        indice: number
         magias: Array<{
             nome: string
             range: string
@@ -117,7 +116,6 @@ class Ficha {
         this.spellsSlotsArray = localStorage.getItem(`${id}_spellsSlotsArray`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlotsArray`) as string) : nivel.map((x,index) => ({
                 nivel: x, 
                 quantidade: '0',
-                indice: index,
                 magias: []
         }))
         this.genericRoll = localStorage.getItem(`${id}_genericRoll`) ? JSON.parse(localStorage.getItem(`${id}_genericRoll`) as string) : []
@@ -310,7 +308,7 @@ class Ficha {
         })
     }
 
-    imprimirListaMagias() {
+    private imprimirListaMagias() {
         const elementoPai = document.querySelector("#magias")
         let newHTML = ''
         newHTML = `<thead class="fontesLegais">
@@ -335,15 +333,15 @@ class Ficha {
                     </div>
                 </td>
             </tr>`
-            x.magias.forEach((y, index) => {
+            x.magias.forEach((y, idx) => {
                 newHTML += /*html*/ `
                     <tr>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasNome-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'nome', ${y})"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasRng-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'range', ${y})"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasLv-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'nivel', ${y})"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasCast-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'castingTime', ${y})"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasTempo-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'duracao', ${y})"></td>
-                        <td><button class="bg-dark" id="${x.indice}-botaoExcluirSpell-${index}">X</button></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasNome-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'nome', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasRng-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'range', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasLv-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'nivel', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasCast-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'castingTime', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasTempo-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'duracao', 'spellsSlotsArray', '${index}')"></td>
+                        <td><button class="bg-dark" id="botaoExcluirSpell-${index}-${idx}">X</button></td>
                     </tr>`
                 })
             newHTML += /*html*/ `</table>`
@@ -352,23 +350,23 @@ class Ficha {
         this.spellsSlotsArray.forEach((x, index) => {
             const nivelInput: any = document.querySelector(`#quantidadespellsSlotsArray-${index}`)
             nivelInput.value = x.quantidade || ''
-            x.magias.forEach((y, index) => {
-                const nomeInput: any = document.querySelector(`#${x.indice}-magiasNome-${index}`)
+            x.magias.forEach((y, idx) => {
+                console.log()
+                const nomeInput: any = document.querySelector(`#magiasNome-${index}-${idx}`)
                 nomeInput.value = y.nome || ''
-                const rngInput: any = document.querySelector(`#${x.indice}-magiasRng-${index}`)
+                const rngInput: any = document.querySelector(`#magiasRng-${index}-${idx}`)
                 rngInput.value = y.range || ''
-                const lvInput: any = document.querySelector(`#${x.indice}-magiasLv-${index}`)
+                const lvInput: any = document.querySelector(`#magiasLv-${index}-${idx}`)
                 lvInput.value = y.nivel || ''
-                const castInput: any = document.querySelector(`#${x.indice}-magiasCast-${index}`)
+                const castInput: any = document.querySelector(`#magiasCast-${index}-${idx}`)
                 castInput.value = y.castingTime || ''
-                const tempoInput: any = document.querySelector(`#${x.indice}-magiasTempo-${index}`)
+                const tempoInput: any = document.querySelector(`#magiasTempo-${index}-${idx}`)
                 tempoInput.value = y.duracao || ''
 
-                const botaoExcluirSpell: any = document.querySelector(`#${x.indice}-botaoExcluirSpell-${index}`)
+                const botaoExcluirSpell: any = document.querySelector(`#botaoExcluirSpell-${index}-${idx}`)
                 botaoExcluirSpell.addEventListener("click", (event) => {
-                    ficha.apagarElementoArrayTabela(x.magias, index, 'spellsSlotsArray')
+                    ficha.apagarElementoArrayTabela(x.magias, idx, 'spellsSlotsArray')
                 })
-
             })
 
             const botaoAdicionarSpell: any = document.querySelector(`#botaoAdicionarSpell-${index}`)
@@ -437,7 +435,7 @@ class Ficha {
         })
     }
 
-    imprimirListaPets() {
+    private imprimirListaPets() {
         const elementoPai = document.querySelector(".petsSelect")
         let newHTML = ''
         this.pets.forEach(x => {
@@ -447,7 +445,7 @@ class Ficha {
         (elementoPai as any).value = this.petSelecionado
     }
 
-    adicionarPet() {
+    private adicionarPet() {
         const elementoPai = document.querySelector('.petsSelect')
         var opcaoNova = document.createElement('option')
         const promptText = prompt("Nome do Pet")
@@ -467,7 +465,7 @@ class Ficha {
         this.imprimirFicha()
     }
 
-    excluirPet() {
+    private excluirPet() {
         const elementoPai = document.querySelector('select')
         var opcaoExcluir = elementoPai.options[elementoPai.selectedIndex];
         this.pets.splice(this.pets.findIndex(x => x.nome === opcaoExcluir.value), 1)
@@ -478,82 +476,82 @@ class Ficha {
         this.imprimirFicha()
     }
 
-    selecionarPet(e) {
+    private selecionarPet(e) {
         this.petSelecionado = e.target.value
         this.imprimirFicha()
     }
 
-    adicionarElementoArray(property: string) {
+    private adicionarElementoArray(property: string) {
         this[property].push({})
         this.imprimirFicha()
     }
 
-    adicionarElementoArrayTabela(item: any) {
+    private adicionarElementoArrayTabela(item: any) {
         item.push({})
         this.imprimirFicha()
     }
 
-    apagarElementoArrayTabela(item: any, index: number, title: string) {
+    private apagarElementoArrayTabela(item: any, index: number, title: string) {
         item.splice(index, 1)
         localStorage.setItem(`${this.id}_${title}`, JSON.stringify(this[title]))
         this.imprimirFicha()
     }
 
-    apagarElementoArray(index: number, property: string) {
+    private apagarElementoArray(index: number, property: string) {
         this[property].splice(index, 1)
         localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]))
         this.imprimirFicha()
     }
 
-    salvarDadosPessoais(e: any, seletor: string) {
+    private salvarDadosMagias(e: any, item: any, property: string, titulo: string, index: number){
+        item[index][property] = e.target.value
+        localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]))
+    }
+
+    private salvarDadosPessoais(e: any, seletor: string) {
         this.dados[seletor] = e.target.value
         localStorage.setItem(`${this.id}_dados`, JSON.stringify(this.dados))
     }
 
-    salvarStatus(e: any, property: string) {
+    private salvarStatus(e: any, property: string) {
         this[property] = e.target.value
         localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]))
     }
 
-    salvarLocalStorage(e: any, seletor: string, index: number, property: string) {
+    private salvarLocalStorage(e: any, seletor: string, index: number, property: string) {
         this[property][index][seletor] = e.target.value
         localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]))
     }
 
-    salvarLocalStoragePet(e: any, property: string) {
+    private salvarLocalStoragePet(e: any, property: string) {
         this.pets.find(x => x.nome === this.petSelecionado)[property] = (property === 'proficienciaBonus') ? parseInt(e.target.value) : e.target.value
         localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets))
     }
 
-    salvarDadosTabela(e: any, item: any, property: string, titulo: string) {
+    private salvarDadosTabela(e: any, item: any, property: string, titulo: string) {
         item[property] = e.target.value
         localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]))
     }
 
-    salvarLocalStorageMagia(e: any, property: string, item: any) {
-        item[property] = e.target.value
-        localStorage.setItem(`${this.id}_${item}`, JSON.stringify(this[item]))
-    }
-
-    mudarCheckbox(e: any, text: string) {
+    private mudarCheckbox(e: any, text: string) {
         this[text] = e.target.checked
         localStorage.setItem(`${this.id}_${text}`, JSON.stringify(this[text]))
     }
 
-    mudarCaracteristica(e: any) {
+    private mudarCaracteristica(e: any) {
         this.vida.min = e.target.value.split('/')[0]
         this.vida.max = e.target.value.split('/')[1]
         localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida))
         this.salvarStatusFirebase()
     }
 
-    mudarVidaTemp(e: any) {
+    private mudarVidaTemp(e: any) {
         this.vida.temporaria = e.target.value
         localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida))
         this.salvarStatusFirebase()
     }
 
-    mudarArmorClass(e: any) {
+    private mudarArmorClass(e: any) {
         this.armorClass = e.target.value
         localStorage.setItem(`${this.id}_armorClass`, JSON.stringify(this.armorClass))
         this.salvarArmorClassFirebase()
@@ -589,7 +587,7 @@ class Ficha {
         batch.commit()
     }
 
-    gerarDado(item: any, rollType: string, times: number, title: string, petName: string = null) {
+    private gerarDado(item: any, rollType: string, times: number, title: string, petName: string = null) {
         let newHTML = ''
         const dadosGirados: Array<{
             value: number
@@ -626,7 +624,7 @@ class Ficha {
         this.salvarDadoFirebase(dadosGirados, title, 'Generico', rollType, petName)
     }
 
-    gerarDadoCombate(index: number, property: string = 'combate', title: string = 'Combate') {
+    private gerarDadoCombate(index: number, property: string = 'combate', title: string = 'Combate') {
         let result: Array<{
             value: number
         }> = []

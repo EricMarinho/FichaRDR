@@ -1,5 +1,5 @@
 const savingThrow = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"];
-const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Ataque"];
+const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Acerto"];
 const proficiencias = ["Acrobacia", "Arcanismo", "Atletismo", "Enganação", "Futividade", "História", "Intimidação", "Intuição", "Investigação", "Lidar com animais", "Manejo", "Medicina", "Natureza", "Percepção", "Performance", "Persuasão", "Religião", "Sobrevivência"];
 const ataque = [""];
 const nivel = ["Cantrip", "1º", "2º", "3º", "4º", "5º", "6º", "7º", "8º", "9º"];
@@ -34,7 +34,6 @@ class Ficha {
         this.spellsSlotsArray = localStorage.getItem(`${id}_spellsSlotsArray`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlotsArray`)) : nivel.map((x, index) => ({
             nivel: x,
             quantidade: '0',
-            indice: index,
             magias: []
         }));
         this.genericRoll = localStorage.getItem(`${id}_genericRoll`) ? JSON.parse(localStorage.getItem(`${id}_genericRoll`)) : [];
@@ -234,15 +233,15 @@ class Ficha {
                     </div>
                 </td>
             </tr>`;
-            x.magias.forEach((y, index) => {
+            x.magias.forEach((y, idx) => {
                 newHTML += /*html*/ `
                     <tr>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasNome-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'nome', ${y})"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasRng-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'range', ${y})"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasLv-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'nivel', ${y})"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasCast-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'castingTime', ${y})"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="${x.indice}-magiasTempo-${index}" onkeyup="ficha.salvarLocalStorageMagia(event, 'duracao', ${y})"></td>
-                        <td><button class="bg-dark" id="${x.indice}-botaoExcluirSpell-${index}">X</button></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasNome-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'nome', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasRng-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'range', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasLv-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'nivel', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasCast-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'castingTime', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasTempo-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'duracao', 'spellsSlotsArray', '${index}')"></td>
+                        <td><button class="bg-dark" id="botaoExcluirSpell-${index}-${idx}">X</button></td>
                     </tr>`;
             });
             newHTML += /*html*/ `</table>`;
@@ -251,20 +250,21 @@ class Ficha {
         this.spellsSlotsArray.forEach((x, index) => {
             const nivelInput = document.querySelector(`#quantidadespellsSlotsArray-${index}`);
             nivelInput.value = x.quantidade || '';
-            x.magias.forEach((y, index) => {
-                const nomeInput = document.querySelector(`#${x.indice}-magiasNome-${index}`);
+            x.magias.forEach((y, idx) => {
+                console.log();
+                const nomeInput = document.querySelector(`#magiasNome-${index}-${idx}`);
                 nomeInput.value = y.nome || '';
-                const rngInput = document.querySelector(`#${x.indice}-magiasRng-${index}`);
+                const rngInput = document.querySelector(`#magiasRng-${index}-${idx}`);
                 rngInput.value = y.range || '';
-                const lvInput = document.querySelector(`#${x.indice}-magiasLv-${index}`);
+                const lvInput = document.querySelector(`#magiasLv-${index}-${idx}`);
                 lvInput.value = y.nivel || '';
-                const castInput = document.querySelector(`#${x.indice}-magiasCast-${index}`);
+                const castInput = document.querySelector(`#magiasCast-${index}-${idx}`);
                 castInput.value = y.castingTime || '';
-                const tempoInput = document.querySelector(`#${x.indice}-magiasTempo-${index}`);
+                const tempoInput = document.querySelector(`#magiasTempo-${index}-${idx}`);
                 tempoInput.value = y.duracao || '';
-                const botaoExcluirSpell = document.querySelector(`#${x.indice}-botaoExcluirSpell-${index}`);
+                const botaoExcluirSpell = document.querySelector(`#botaoExcluirSpell-${index}-${idx}`);
                 botaoExcluirSpell.addEventListener("click", (event) => {
-                    ficha.apagarElementoArrayTabela(x.magias, index, 'spellsSlotsArray');
+                    ficha.apagarElementoArrayTabela(x.magias, idx, 'spellsSlotsArray');
                 });
             });
             const botaoAdicionarSpell = document.querySelector(`#botaoAdicionarSpell-${index}`);
@@ -387,6 +387,10 @@ class Ficha {
         localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]));
         this.imprimirFicha();
     }
+    salvarDadosMagias(e, item, property, titulo, index) {
+        item[index][property] = e.target.value;
+        localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]));
+    }
     salvarDadosPessoais(e, seletor) {
         this.dados[seletor] = e.target.value;
         localStorage.setItem(`${this.id}_dados`, JSON.stringify(this.dados));
@@ -406,10 +410,6 @@ class Ficha {
     salvarDadosTabela(e, item, property, titulo) {
         item[property] = e.target.value;
         localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]));
-    }
-    salvarLocalStorageMagia(e, property, item) {
-        item[property] = e.target.value;
-        localStorage.setItem(`${this.id}_${item}`, JSON.stringify(this[item]));
     }
     mudarCheckbox(e, text) {
         this[text] = e.target.checked;
