@@ -312,11 +312,11 @@ class Ficha {
         const elementoPai = document.querySelector("#magias")
         let newHTML = ''
         newHTML = `<thead class="fontesLegais">
-                <td width=55% >Nome</td>
+                <td width=45% >Nome</td>
                 <td width=10%>Rng</td>
                 <td width=10%>Lv</td>
-                <td width=10%>Cast</td>
-                <td width=10%>Tempo</td>
+                <td width=15%>Cast</td>
+                <td width=15%>Tempo</td>
                 <td width=5%></td>
                 </thead>`
         
@@ -336,11 +336,11 @@ class Ficha {
             x.magias.forEach((y, idx) => {
                 newHTML += /*html*/ `
                     <tr>
-                        <td><input class="fundoPretoDois fontesLegais" id="magiasNome-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'nome', 'spellsSlotsArray', '${index}')"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="magiasRng-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'range', 'spellsSlotsArray', '${index}')"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="magiasLv-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'nivel', 'spellsSlotsArray', '${index}')"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="magiasCast-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'castingTime', 'spellsSlotsArray', '${index}')"></td>
-                        <td><input class="fundoPretoDois fontesLegais" id="magiasTempo-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, '${x.magias}', 'duracao', 'spellsSlotsArray', '${index}')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasNome-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, ${index}, ${idx}, 'nome')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasRng-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, ${index}, ${idx}, 'range')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasLv-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, ${index}, ${idx}, 'nivel')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasCast-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, ${index}, ${idx}, 'castingTime')"></td>
+                        <td><input class="fundoPretoDois fontesLegais" id="magiasTempo-${index}-${idx}" onkeyup="ficha.salvarDadosMagias(event, ${index}, ${idx}, 'duracao')"></td>
                         <td><button class="bg-dark" id="botaoExcluirSpell-${index}-${idx}">X</button></td>
                     </tr>`
                 })
@@ -351,7 +351,6 @@ class Ficha {
             const nivelInput: any = document.querySelector(`#quantidadespellsSlotsArray-${index}`)
             nivelInput.value = x.quantidade || ''
             x.magias.forEach((y, idx) => {
-                console.log()
                 const nomeInput: any = document.querySelector(`#magiasNome-${index}-${idx}`)
                 nomeInput.value = y.nome || ''
                 const rngInput: any = document.querySelector(`#magiasRng-${index}-${idx}`)
@@ -503,9 +502,9 @@ class Ficha {
         this.imprimirFicha()
     }
 
-    private salvarDadosMagias(e: any, item: any, property: string, titulo: string, index: number){
-        item[index][property] = e.target.value
-        localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]))
+    private salvarDadosMagias(e: any, index: number, idx: number, property: string){
+        this.spellsSlotsArray[index].magias[idx][property] = e.target.value
+        localStorage.setItem(`${this.id}_spellsSlotsArray`, JSON.stringify(this.spellsSlotsArray))
     }
 
     private salvarDadosPessoais(e: any, seletor: string) {

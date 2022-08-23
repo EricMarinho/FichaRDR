@@ -250,8 +250,7 @@ body {
     width: 95%;
     border-bottom: 1px solid rgb(1, 99, 16);;
     text-align: justify;
-    height: 400px;
-
+    height: 100%;
 }
 
 .classeFlex {
@@ -310,7 +309,7 @@ body {
 }
 
 .tamanho {
-    height: 400px;
+    height: 100%;
 }
 
 table,
@@ -327,7 +326,7 @@ td {
 .scrollBarInput {
     padding-right: 10px;
     box-sizing: border-box;
-    max-height: 330px;
+    max-height: 400px;
     overflow-y: scroll;
 }
 
