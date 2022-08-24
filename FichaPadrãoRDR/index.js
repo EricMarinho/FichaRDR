@@ -126,7 +126,7 @@ class Ficha {
         let newHTML = `<table>
                 <tr><td colspan="7">Saving Throws</td></tr>`;
         function Template(x, index, property) {
-            newHTML += ` <tr>
+            newHTML += /* html */ ` <tr>
                 <td><div><img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonDesvantagemContainer-${index}"> </td>
                 <td> <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonContainer-${index}"> </td>
                 <td> <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}${property}buttonVantagemContainer-${index}"> </td>
@@ -137,11 +137,11 @@ class Ficha {
                 </tr>`;
         }
         item.savingThrow.forEach((x, index) => Template(x, index, 'savingThrow'));
-        newHTML += `</table><table><tr><td colspan="7">Habilidades</td></tr>`;
+        newHTML += `</table><table class="w-100"><tr><td colspan="7">Habilidades</td></tr>`;
         item.proficiencias.forEach((x, index) => Template(x, index, 'proficiencias'));
-        newHTML += `</table><table class="w-100"><tr><td colspan="7" width="365px">Ataque</td></tr>`;
+        newHTML += `</table><table class="w-100"><tr><td colspan="7">Ataque</td></tr>`;
         item.ataque.forEach((x, index) => {
-            newHTML += ` <tr>
+            newHTML += /* html */ ` <tr>
             <div><td width="10%"> <img src="DadosDesvantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonDesvantagemContainer-${index}"> </td>
             <td width="10%"> <img src="DadoCinza.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonContainer-${index}"> </td>
             <td width="10%"> <img src="DadosVantagem.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}ataquebuttonVantagemContainer-${index}"></td>
@@ -154,6 +154,29 @@ class Ficha {
         newHTML += `</table><div class="botaoAdicionarContainer">
         <button class="bg-dark" id="${idName}ataqueAdd">+</button>
         </div>`;
+        if (nomePet != null) {
+            newHTML += `<table class="w-100"><tr><td colspan="7">Combate</td></tr>
+            <tr class="fontesLegais">
+            <td></td>
+            <td width="50%">Nome</td>
+            <td width="35%">Dano</td>
+            <td width="10%">Rng</td>
+            <td width="5%"> </td>
+        </r>`;
+            item.combate.forEach((x, index) => {
+                newHTML += /* html */ `
+                <tr>
+                    <td> <img src="Dado.png" class="retrato2" data-bs-toggle="modal" data-bs-target="#exampleModal" id="${idName}combatebuttonContainer-${index}"> </td>
+                    <td><input class="fundoPretoDois fontesLegais fonteBonita" id="${idName}nomecombate-${index}"></td>
+                    <td><input class="fundoPretoDois fontesLegais" id="${idName}dadoscombate-${index}"></td>
+                    <td><input class="fundoPretoDois fontesLegais" id="${idName}rangecombate-${index}"></td>
+                    <td><button class="bg-dark" id="${idName}combateClose-${index}">X</button></td>
+                    </tr> `;
+            });
+            newHTML += `</table><div class="botaoAdicionarContainer">
+                <button class="bg-dark" id="${idName}combateAdd">+</button>
+                </div>`;
+        }
         elementoPai.innerHTML = newHTML;
         const propriedades = ["proficiencias", "savingThrow", "ataque"];
         propriedades.forEach(y => {
@@ -173,13 +196,13 @@ class Ficha {
                     ficha.salvarDadosTabela(event, item[y][index], 'valor', idName);
                 });
                 totalInput.value = x.valor || '';
-                if (y === 'ataque') {
+                if (y === 'ataque' || y === 'combate') {
                     const nomeInput = document.querySelector(`#${idName}nome${y}-${index}`);
                     nomeInput.addEventListener("keyup", (event) => {
                         ficha.salvarDadosTabela(event, item[y][index], 'nome', idName);
                     });
                     nomeInput.value = x.nome || '';
-                    const closeButton = document.querySelector(`#${idName}ataqueClose-${index}`);
+                    const closeButton = document.querySelector(`#${idName}${y}Close-${index}`);
                     closeButton.addEventListener("click", (event) => {
                         ficha.apagarElementoArrayTabela(item[y], index, idName);
                     });
@@ -203,6 +226,35 @@ class Ficha {
             inputProficienciaPet.value = item.proficienciaBonus;
             const inputVidaPet = document.querySelector('.inputVidaPet');
             inputVidaPet.value = item.vida;
+            const addButton = document.querySelector(`#${idName}combateAdd`);
+            addButton.addEventListener("click", (event) => {
+                ficha.adicionarElementoArrayTabela(item.combate);
+            });
+            item.combate.forEach((x, index) => {
+                const nomeInput = document.querySelector(`#${idName}nomecombate-${index}`);
+                nomeInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item.combate[index], 'nome', idName);
+                });
+                nomeInput.value = x.nome || '';
+                const closeButton = document.querySelector(`#${idName}combateClose-${index}`);
+                closeButton.addEventListener("click", (event) => {
+                    ficha.apagarElementoArrayTabela(item.combate, index, idName);
+                });
+                const dadoInput = document.querySelector(`#${idName}dadoscombate-${index}`);
+                dadoInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item.combate[index], 'dados', idName);
+                });
+                dadoInput.value = x.dados || '';
+                const rangeInput = document.querySelector(`#${idName}rangecombate-${index}`);
+                rangeInput.addEventListener("keyup", (event) => {
+                    ficha.salvarDadosTabela(event, item.combate[index], 'range', idName);
+                });
+                rangeInput.value = x.range || '';
+                const dadoCombateButton = document.querySelector(`#${idName}combatebuttonContainer-${index}`);
+                dadoCombateButton.addEventListener("click", (event) => {
+                    ficha.gerarDadoCombatePets(index, nomePet);
+                });
+            });
         }
         const addButton = document.querySelector(`#${idName}ataqueAdd`);
         addButton.addEventListener("click", (event) => {
@@ -346,7 +398,8 @@ class Ficha {
             vida: '',
             proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
-            ataque: ataque.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 }))
+            ataque: [],
+            combate: []
         });
         elementoPai.appendChild(opcaoNova);
         localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets));
@@ -442,7 +495,7 @@ class Ficha {
         batch.update(collection, { vida: this.vida });
         batch.commit();
     }
-    salvarDadoFirebase(dadosGirados, titulo, diceType, rollType = null, petName) {
+    salvarDadoFirebase(dadosGirados, titulo, diceType, rollType, petName) {
         const batch = this.db.batch();
         const dadoRef = this.db.collection("Jogadores").doc("Dado");
         const dadoMudado = {
@@ -488,7 +541,7 @@ class Ficha {
         this.mudarModal(newHTML, title + (petName !== null ? ' - ' + petName : ''));
         this.salvarDadoFirebase(dadosGirados, title, 'Generico', rollType, petName);
     }
-    gerarDadoCombate(index, property = 'combate', title = 'Combate') {
+    gerarDadoCombate(index, property = 'combate', title = 'Combate', petName = null) {
         let result = [];
         result.push({
             value: 0
@@ -511,7 +564,31 @@ class Ficha {
         });
         title = (property === 'combate') ? title : this[property][index].nome;
         this.mudarModal(this.textoModal(somaString.join("+"), String(result[0].value), 'Dados'), title);
-        this.salvarDadoFirebase(result, title, property, null, null);
+        this.salvarDadoFirebase(result, title, property, null, petName);
+    }
+    gerarDadoCombatePets(index, petName) {
+        let result = [];
+        result.push({
+            value: 0
+        });
+        let somaString = [];
+        const somaLista = this.pets.find(x => x.nome === petName).combate[index].dados.split("+");
+        somaLista.forEach(q => {
+            const itemSeparado = q.split("d");
+            if (itemSeparado.length != 1) {
+                for (let i = 0; i < parseInt(itemSeparado[0]); i++) {
+                    const dadoGirado = Math.floor(Math.random() * parseInt(itemSeparado[1])) + 1;
+                    somaString.push(String(dadoGirado));
+                    result[0].value += dadoGirado;
+                }
+            }
+            else {
+                result[0].value += parseInt(itemSeparado[0]);
+                somaString.push(itemSeparado[0]);
+            }
+        });
+        this.mudarModal(this.textoModal(somaString.join("+"), String(result[0].value), 'Dados'), 'Combate - ' + petName);
+        this.salvarDadoFirebase(result, 'Combate', 'combate', null, petName);
     }
     textoModal(dado, resultado, dadoTexto = "Dados") {
         return (`<div>${dadoTexto}: <p class="text-white" id="numeroDado">${dado}</p>
