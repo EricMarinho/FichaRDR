@@ -33,6 +33,10 @@
     .aBordaNota{
         height: 400px !important;
     }
+    .containerScroll {
+        width: 99% !important;
+        padding-right: 0px !important;
+    }
 }
 
 .textoDado {
