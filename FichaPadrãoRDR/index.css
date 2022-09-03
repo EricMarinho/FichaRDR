@@ -27,6 +27,12 @@
     .quadrado{
         width: 98% !important;
     }
+    .scrollBarInput {
+        max-height: 300px !important;
+    }
+    .aBordaNota{
+        height: 400px !important;
+    }
 }
 
 .textoDado {
@@ -315,6 +321,23 @@ body {
     font-size: larger;
     margin-top: 12px;
 }
+
+.aBordaNota {
+    background-color: black;
+    border: 1px solid rgb(1, 99, 16);; 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-radius: 10px;
+    padding-bottom: 20px;
+    text-align: center;
+}
+
+.aBordaNota h3 {
+    font-size: larger;
+    margin-top: 12px;
+}
+
 
 .cemPorcenta {
     width: 100%;
