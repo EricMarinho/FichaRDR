@@ -1,8 +1,11 @@
 {
-  "name": "FichaRDR",
+  "name": "fichardr",
   "version": "1.0.0",
   "main": "index.js",
   "license": "MIT",
+  "scripts": {
+    "start": "tsc --p ./tsconfig.json -w"
+  },
   "dependencies": {
     "typescript": "^4.7.4"
   }
