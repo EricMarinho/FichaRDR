@@ -41,7 +41,7 @@ class Ficha {
     private normal: boolean
     private ferido: boolean
     private inconsciente: boolean
-    private morrendo: boolean
+    private morto: boolean
     private condicao: string
     private armorClass: string
     private movimento: string
@@ -111,7 +111,7 @@ class Ficha {
         this.normal = localStorage.getItem(`${id}_normal`) ? JSON.parse(localStorage.getItem(`${id}_normal`) as string) : false
         this.ferido = localStorage.getItem(`${id}_ferido`) ? JSON.parse(localStorage.getItem(`${id}_ferido`) as string) : false
         this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`) as string) : false
-        this.morrendo = localStorage.getItem(`${id}_morrendo`) ? JSON.parse(localStorage.getItem(`${id}_morrendo`) as string) : false
+        this.morto = localStorage.getItem(`${id}_morto`) ? JSON.parse(localStorage.getItem(`${id}_morto`) as string) : false
         this.condicao = localStorage.getItem(`${id}_condicao`) ? JSON.parse(localStorage.getItem(`${id}_condicao`) as string) : ''
         this.armorClass = localStorage.getItem(`${id}_armorClass`) ? JSON.parse(localStorage.getItem(`${id}_armorClass`) as string) : '0'
         this.movimento = localStorage.getItem(`${id}_movimento`) ? JSON.parse(localStorage.getItem(`${id}_movimento`) as string) : '0'
@@ -497,7 +497,7 @@ class Ficha {
             Input.value = this[x]
         })
 
-        const checkboxStatus = ["normal", "ferido" , "inconsciente" ,"morrendo"]
+        const checkboxStatus = ["normal", "ferido" , "inconsciente" ,"morto"]
         checkboxStatus.forEach((x: string) => {
             const Input: any = document.querySelector(`#status${x}`)
             Input.checked = this[x]
@@ -609,7 +609,7 @@ class Ficha {
     }
 
     private mudarCheckbox(e: any, text: string) {
-        const optins = ["normal","ferido", "inconsciente" ,"morrendo"]
+        const optins = ["normal","ferido", "inconsciente" ,"morto"]
         optins.forEach(x => {
             this[x] = false
             localStorage.setItem(`${this.id}_${x}`, JSON.stringify(this[x]))   

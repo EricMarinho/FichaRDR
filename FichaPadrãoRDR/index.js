@@ -23,7 +23,7 @@ class Ficha {
         this.normal = localStorage.getItem(`${id}_normal`) ? JSON.parse(localStorage.getItem(`${id}_normal`)) : false;
         this.ferido = localStorage.getItem(`${id}_ferido`) ? JSON.parse(localStorage.getItem(`${id}_ferido`)) : false;
         this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`)) : false;
-        this.morrendo = localStorage.getItem(`${id}_morrendo`) ? JSON.parse(localStorage.getItem(`${id}_morrendo`)) : false;
+        this.morto = localStorage.getItem(`${id}_morto`) ? JSON.parse(localStorage.getItem(`${id}_morto`)) : false;
         this.condicao = localStorage.getItem(`${id}_condicao`) ? JSON.parse(localStorage.getItem(`${id}_condicao`)) : '';
         this.armorClass = localStorage.getItem(`${id}_armorClass`) ? JSON.parse(localStorage.getItem(`${id}_armorClass`)) : '0';
         this.movimento = localStorage.getItem(`${id}_movimento`) ? JSON.parse(localStorage.getItem(`${id}_movimento`)) : '0';
@@ -374,7 +374,7 @@ class Ficha {
             const Input = document.querySelector(`#${x}Input`);
             Input.value = this[x];
         });
-        const checkboxStatus = ["normal", "ferido", "inconsciente", "morrendo"];
+        const checkboxStatus = ["normal", "ferido", "inconsciente", "morto"];
         checkboxStatus.forEach((x) => {
             const Input = document.querySelector(`#status${x}`);
             Input.checked = this[x];
@@ -471,7 +471,7 @@ class Ficha {
         localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]));
     }
     mudarCheckbox(e, text) {
-        const optins = ["normal", "ferido", "inconsciente", "morrendo"];
+        const optins = ["normal", "ferido", "inconsciente", "morto"];
         optins.forEach(x => {
             this[x] = false;
             localStorage.setItem(`${this.id}_${x}`, JSON.stringify(this[x]));
