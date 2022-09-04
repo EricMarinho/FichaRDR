@@ -100,18 +100,22 @@
                 </div>
                 <div class="maeCheckbox">
                     <div class="checkbox">
-                        <input type="checkbox" id="statusinconsciente"
+                        <input type="radio" id="statusnormal" name="condicao" onchange="ficha.mudarCheckbox(event,'normal')">
+                        <label> Normal</label>
+                    </div>
+                    <div class="checkbox">
+                        <input type="radio" id="statusferido" name="condicao" onchange="ficha.mudarCheckbox(event,'ferido')">
+                        <label> Ferido</label>
+                    </div>
+                    <div class="checkbox">
+                        <input type="radio" name="condicao" id="statusinconsciente"
                             onchange="ficha.mudarCheckbox(event,'inconsciente')">
                         <label> Inconsciente</label>
                     </div>
                     <div class="checkbox">
-                        <input type="checkbox" id="statusmorrendo" onchange="ficha.mudarCheckbox(event,'morrendo')">
+                        <input type="radio" id="statusmorrendo" name="condicao" onchange="ficha.mudarCheckbox(event,'morrendo')">
                         <label> Morrendo</label>
-                    </div>
-                    <div class="checkbox">
-                        <input type="checkbox" id="statusferido" onchange="ficha.mudarCheckbox(event,'ferido')">
-                        <label> Ferido</label>
-                    </div>
+                    </div>   
                 </div>
             </div>
             <div> Vida Temporária: </span>
@@ -232,14 +236,21 @@
                             <span>Vida:</span>
                             <input class="fundoPretoDois fontesLegais inputVidaPet"
                                 onkeyup="ficha.salvarLocalStoragePet(event,'vida')">
+                            <span>AC:</span>
+                            <input class="fundoPretoDois fontesLegais inputAcPet"
+                                onkeyup="ficha.salvarLocalStoragePet(event,'ac')">
                         </div>
                         <div>
                             <select class="bg-dark petsSelect mx-1" onchange="ficha.selecionarPet(event)"></select>
                             <button class="bg-dark " onclick="ficha.adicionarPet()">+</button>
                             <button class="bg-dark" onclick="ficha.excluirPet()">x</button>
                         </div>
-                        <input class="fundoPretoDois fontesLegais inputProficienciaPet"
+                        <div class="proficiencia-pet-containter">
+                            <span>Prof. Bonus:</span>
+                            <input class="fundoPretoDois fontesLegais inputProficienciaPet"
                             onkeyup="ficha.salvarLocalStoragePet(event,'proficienciaBonus')">
+                        </div>
+                        
                     </div>
                 </span>
             </div>

@@ -38,9 +38,11 @@ class Ficha {
     }
     private stamina: IMinMax
     private parasita: IMinMax
+    private normal: boolean
+    private ferido: boolean
     private inconsciente: boolean
     private morrendo: boolean
-    private ferido: boolean
+    private condicao: string
     private armorClass: string
     private movimento: string
     private spellsSlots: string
@@ -76,6 +78,7 @@ class Ficha {
     private pets: Array<{
         nome: string
         vida: string
+        ac: string
         proficienciaBonus: number
         savingThrow: Array<IHabilidades>
         ataque: Array<IHabilidades>
@@ -105,9 +108,11 @@ class Ficha {
             temporaria: 0
         }
 
-        this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`) as string) : false
+        this.normal = localStorage.getItem(`${id}_normal`) ? JSON.parse(localStorage.getItem(`${id}_normal`) as string) : false
         this.ferido = localStorage.getItem(`${id}_ferido`) ? JSON.parse(localStorage.getItem(`${id}_ferido`) as string) : false
+        this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`) as string) : false
         this.morrendo = localStorage.getItem(`${id}_morrendo`) ? JSON.parse(localStorage.getItem(`${id}_morrendo`) as string) : false
+        this.condicao = localStorage.getItem(`${id}_condicao`) ? JSON.parse(localStorage.getItem(`${id}_condicao`) as string) : ''
         this.armorClass = localStorage.getItem(`${id}_armorClass`) ? JSON.parse(localStorage.getItem(`${id}_armorClass`) as string) : '0'
         this.movimento = localStorage.getItem(`${id}_movimento`) ? JSON.parse(localStorage.getItem(`${id}_movimento`) as string) : '0'
         this.spellsSlots = localStorage.getItem(`${id}_spellsSlots`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlots`) as string) : '0'
@@ -323,9 +328,11 @@ class Ficha {
 
         if (nomePet) {
             const inputProficienciaPet: any = document.querySelector('.inputProficienciaPet')
-            inputProficienciaPet.value = item.proficienciaBonus
+            inputProficienciaPet.value = item.proficienciaBonus || ''
             const inputVidaPet: any = document.querySelector('.inputVidaPet')
-            inputVidaPet.value = item.vida
+            inputVidaPet.value = item.vida || ''
+            const inputAcPet: any = document.querySelector('.inputAcPet')
+            inputAcPet.value = item.ac || ''
 
             const addButton: any = document.querySelector(`#${idName}combateAdd`)
             addButton.addEventListener("click", (event) => {
@@ -490,7 +497,7 @@ class Ficha {
             Input.value = this[x]
         })
 
-        const checkboxStatus = ["morrendo", "inconsciente", "ferido"]
+        const checkboxStatus = ["normal", "ferido" , "inconsciente" ,"morrendo"]
         checkboxStatus.forEach((x: string) => {
             const Input: any = document.querySelector(`#status${x}`)
             Input.checked = this[x]
@@ -517,6 +524,7 @@ class Ficha {
             nome: opcaoNova.textContent,
             proficienciaBonus: 0,
             vida: '',
+            ac: '',
             proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             ataque: [],
@@ -537,6 +545,9 @@ class Ficha {
         localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets))
         this.petSelecionado = this.pets[0]?.nome || null
         document.querySelector(".containerPets").innerHTML = ''
+        const inputPets = document.querySelectorAll(".petSelectorContainer input")
+        inputPets.forEach((x: any) => x.value = '')        
+
         this.imprimirFicha()
     }
 
@@ -598,8 +609,17 @@ class Ficha {
     }
 
     private mudarCheckbox(e: any, text: string) {
+        const optins = ["normal","ferido", "inconsciente" ,"morrendo"]
+        optins.forEach(x => {
+            this[x] = false
+            localStorage.setItem(`${this.id}_${x}`, JSON.stringify(this[x]))   
+        });
         this[text] = e.target.checked
+        console.log(text, this[text])
         localStorage.setItem(`${this.id}_${text}`, JSON.stringify(this[text]))
+        this.condicao = text
+        localStorage.setItem(`${this.id}_condicao`, JSON.stringify(this.condicao))
+        this.salvarCondicaoFirebase()
     }
 
     private mudarCaracteristica(e: any) {
@@ -625,6 +645,13 @@ class Ficha {
         const batch = db.batch()
         const collection = db.collection("Jogadores").doc(this.id)
         batch.update(collection, { armorClass: this.armorClass })
+        batch.commit()
+    }
+
+    private salvarCondicaoFirebase() {
+        const batch = db.batch()
+        const collection = db.collection("Jogadores").doc(this.id)
+        batch.update(collection, { condicao: this.condicao })
         batch.commit()
     }
 

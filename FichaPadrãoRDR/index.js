@@ -20,9 +20,11 @@ class Ficha {
             max: 0,
             temporaria: 0
         };
-        this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`)) : false;
+        this.normal = localStorage.getItem(`${id}_normal`) ? JSON.parse(localStorage.getItem(`${id}_normal`)) : false;
         this.ferido = localStorage.getItem(`${id}_ferido`) ? JSON.parse(localStorage.getItem(`${id}_ferido`)) : false;
+        this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`)) : false;
         this.morrendo = localStorage.getItem(`${id}_morrendo`) ? JSON.parse(localStorage.getItem(`${id}_morrendo`)) : false;
+        this.condicao = localStorage.getItem(`${id}_condicao`) ? JSON.parse(localStorage.getItem(`${id}_condicao`)) : '';
         this.armorClass = localStorage.getItem(`${id}_armorClass`) ? JSON.parse(localStorage.getItem(`${id}_armorClass`)) : '0';
         this.movimento = localStorage.getItem(`${id}_movimento`) ? JSON.parse(localStorage.getItem(`${id}_movimento`)) : '0';
         this.spellsSlots = localStorage.getItem(`${id}_spellsSlots`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlots`)) : '0';
@@ -223,9 +225,11 @@ class Ficha {
         });
         if (nomePet) {
             const inputProficienciaPet = document.querySelector('.inputProficienciaPet');
-            inputProficienciaPet.value = item.proficienciaBonus;
+            inputProficienciaPet.value = item.proficienciaBonus || '';
             const inputVidaPet = document.querySelector('.inputVidaPet');
-            inputVidaPet.value = item.vida;
+            inputVidaPet.value = item.vida || '';
+            const inputAcPet = document.querySelector('.inputAcPet');
+            inputAcPet.value = item.ac || '';
             const addButton = document.querySelector(`#${idName}combateAdd`);
             addButton.addEventListener("click", (event) => {
                 ficha.adicionarElementoArrayTabela(item.combate);
@@ -370,7 +374,7 @@ class Ficha {
             const Input = document.querySelector(`#${x}Input`);
             Input.value = this[x];
         });
-        const checkboxStatus = ["morrendo", "inconsciente", "ferido"];
+        const checkboxStatus = ["normal", "ferido", "inconsciente", "morrendo"];
         checkboxStatus.forEach((x) => {
             const Input = document.querySelector(`#status${x}`);
             Input.checked = this[x];
@@ -396,6 +400,7 @@ class Ficha {
             nome: opcaoNova.textContent,
             proficienciaBonus: 0,
             vida: '',
+            ac: '',
             proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             ataque: [],
@@ -415,6 +420,8 @@ class Ficha {
         localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets));
         this.petSelecionado = ((_a = this.pets[0]) === null || _a === void 0 ? void 0 : _a.nome) || null;
         document.querySelector(".containerPets").innerHTML = '';
+        const inputPets = document.querySelectorAll(".petSelectorContainer input");
+        inputPets.forEach((x) => x.value = '');
         this.imprimirFicha();
     }
     selecionarPet(e) {
@@ -464,8 +471,17 @@ class Ficha {
         localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]));
     }
     mudarCheckbox(e, text) {
+        const optins = ["normal", "ferido", "inconsciente", "morrendo"];
+        optins.forEach(x => {
+            this[x] = false;
+            localStorage.setItem(`${this.id}_${x}`, JSON.stringify(this[x]));
+        });
         this[text] = e.target.checked;
+        console.log(text, this[text]);
         localStorage.setItem(`${this.id}_${text}`, JSON.stringify(this[text]));
+        this.condicao = text;
+        localStorage.setItem(`${this.id}_condicao`, JSON.stringify(this.condicao));
+        this.salvarCondicaoFirebase();
     }
     mudarCaracteristica(e) {
         this.vida.min = e.target.value.split('/')[0];
@@ -487,6 +503,12 @@ class Ficha {
         const batch = db.batch();
         const collection = db.collection("Jogadores").doc(this.id);
         batch.update(collection, { armorClass: this.armorClass });
+        batch.commit();
+    }
+    salvarCondicaoFirebase() {
+        const batch = db.batch();
+        const collection = db.collection("Jogadores").doc(this.id);
+        batch.update(collection, { condicao: this.condicao });
         batch.commit();
     }
     salvarStatusFirebase() {
