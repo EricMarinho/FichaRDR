@@ -538,3 +538,8 @@ td {
     position: relative;
     margin-right: 10px;
 }
+
+#deathSaveContainer{
+    display: flex;
+    justify-content: space-around;
+}

@@ -40,7 +40,7 @@ class Ficha {
     private parasita: IMinMax
     private normal: boolean
     private ferido: boolean
-    private inconsciente: boolean
+    private morrendo: boolean
     private morto: boolean
     private condicao: string
     private armorClass: string
@@ -110,7 +110,7 @@ class Ficha {
 
         this.normal = localStorage.getItem(`${id}_normal`) ? JSON.parse(localStorage.getItem(`${id}_normal`) as string) : false
         this.ferido = localStorage.getItem(`${id}_ferido`) ? JSON.parse(localStorage.getItem(`${id}_ferido`) as string) : false
-        this.inconsciente = localStorage.getItem(`${id}_inconsciente`) ? JSON.parse(localStorage.getItem(`${id}_inconsciente`) as string) : false
+        this.morrendo = localStorage.getItem(`${id}_morrendo`) ? JSON.parse(localStorage.getItem(`${id}_morrendo`) as string) : false
         this.morto = localStorage.getItem(`${id}_morto`) ? JSON.parse(localStorage.getItem(`${id}_morto`) as string) : false
         this.condicao = localStorage.getItem(`${id}_condicao`) ? JSON.parse(localStorage.getItem(`${id}_condicao`) as string) : ''
         this.armorClass = localStorage.getItem(`${id}_armorClass`) ? JSON.parse(localStorage.getItem(`${id}_armorClass`) as string) : '0'
@@ -497,7 +497,7 @@ class Ficha {
             Input.value = this[x]
         })
 
-        const checkboxStatus = ["normal", "ferido" , "inconsciente" ,"morto"]
+        const checkboxStatus = ["normal", "ferido" , "morrendo" ,"morto"]
         checkboxStatus.forEach((x: string) => {
             const Input: any = document.querySelector(`#status${x}`)
             Input.checked = this[x]
@@ -609,17 +609,44 @@ class Ficha {
     }
 
     private mudarCheckbox(e: any, text: string) {
-        const optins = ["normal","ferido", "inconsciente" ,"morto"]
+        const optins = ["normal","ferido", "morrendo" ,"morto"]
         optins.forEach(x => {
             this[x] = false
             localStorage.setItem(`${this.id}_${x}`, JSON.stringify(this[x]))   
         });
         this[text] = e.target.checked
-        console.log(text, this[text])
         localStorage.setItem(`${this.id}_${text}`, JSON.stringify(this[text]))
         this.condicao = text
         localStorage.setItem(`${this.id}_condicao`, JSON.stringify(this.condicao))
         this.salvarCondicaoFirebase()
+    }
+
+    deathSave(e: any, isDeathSave: boolean){
+        const deathSaveContainer: any = document.querySelector("#deathSaveContainer")
+        if(!isDeathSave){
+            deathSaveContainer.innerHTML = ''
+            return
+        }
+        ficha.salvarDeathSaveFirebase('sucesso',0)
+        ficha.salvarDeathSaveFirebase('fracasso',0)
+        deathSaveContainer.innerHTML = /*HTML*/ ` 
+            <div>
+                <span>Sucesso:</span>
+                <div>
+                    <input type="radio" name="deathsaveSucesso" onchange="ficha.salvarDeathSaveFirebase('sucesso',1)">    
+                    <input type="radio" name="deathsaveSucesso" onchange="ficha.salvarDeathSaveFirebase('sucesso',2)">
+                    <input type="radio" name="deathsaveSucesso" onchange="ficha.salvarDeathSaveFirebase('sucesso',3)">
+                </div>    
+            </div>
+            <div>
+                <span>Fracasso:</span>
+                <div>
+                    <input type="radio" name="deathsaveFracasso" onchange="ficha.salvarDeathSaveFirebase('fracasso',1)">
+                    <input type="radio" name="deathsaveFracasso" onchange="ficha.salvarDeathSaveFirebase('fracasso',2)">
+                    <input type="radio" name="deathsaveFracasso" onchange="ficha.salvarDeathSaveFirebase('fracasso',3)">
+                </div>    
+            </div>
+        `
     }
 
     private mudarCaracteristica(e: any) {
@@ -652,6 +679,13 @@ class Ficha {
         const batch = db.batch()
         const collection = db.collection("Jogadores").doc(this.id)
         batch.update(collection, { condicao: this.condicao })
+        batch.commit()
+    }
+
+    private salvarDeathSaveFirebase(type: string, value: number){
+        const batch = db.batch()
+        const collection = db.collection("Jogadores").doc(this.id)
+        batch.update(collection, { [type]: value })
         batch.commit()
     }
 

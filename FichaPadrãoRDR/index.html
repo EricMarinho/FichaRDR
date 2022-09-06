@@ -96,28 +96,28 @@
             <div>
                 <span> Vida: </span>
                 <div class="vida">
-                    <input class="inputTexto" id="vidaInput" onblur="ficha.mudarCaracteristica(event)">
+                    <input class="inputTexto" id="vidaInput" onblur="ficha.mudarCaracteristica(event);">
                 </div>
                 <div class="maeCheckbox">
                     <div class="checkbox">
-                        <input type="radio" id="statusnormal" name="condicao" onchange="ficha.mudarCheckbox(event,'normal')">
+                        <input type="radio" id="statusnormal" name="condicao" onchange="ficha.mudarCheckbox(event,'normal'); ficha.deathSave(event, false)">
                         <label> Normal</label>
                     </div>
                     <div class="checkbox">
-                        <input type="radio" id="statusferido" name="condicao" onchange="ficha.mudarCheckbox(event,'ferido')">
+                        <input type="radio" id="statusferido" name="condicao" onchange="ficha.mudarCheckbox(event,'ferido'); ficha.deathSave(event, false)">
                         <label> Ferido</label>
                     </div>
                     <div class="checkbox">
-                        <input type="radio" name="condicao" id="statusinconsciente"
-                            onchange="ficha.mudarCheckbox(event,'inconsciente')">
-                        <label> Inconsciente</label>
+                        <input type="radio" name="condicao" id="statusmorrendo" onchange="ficha.mudarCheckbox(event,'morrendo'); ficha.deathSave(event, true)">
+                        <label> Morrendo</label>
                     </div>
                     <div class="checkbox">
-                        <input type="radio" id="statusmorto" name="condicao" onchange="ficha.mudarCheckbox(event,'morto')">
+                        <input type="radio" id="statusmorto" name="condicao"  onchange="ficha.mudarCheckbox(event,'morto'); ficha.deathSave(event, false)">
                         <label> Morto</label>
                     </div>   
                 </div>
             </div>
+            <div id="deathSaveContainer"></div>
             <div> Vida Temporária: </span>
                 <div class="linhaConhecimento" id="testeConhecimento">
                     <div class="conhecimento">
