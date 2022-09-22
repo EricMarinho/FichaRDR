@@ -36,8 +36,6 @@ class Ficha {
     private vida: IMinMax & {
         temporaria: number
     }
-    private stamina: IMinMax
-    private parasita: IMinMax
     private normal: boolean
     private ferido: boolean
     private morrendo: boolean

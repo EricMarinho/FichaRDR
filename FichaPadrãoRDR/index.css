@@ -209,24 +209,6 @@ body {
 
 }
 
-.stamina {
-    background-color: rgb(1, 128, 39);
-    border: 1px solid gray;
-    height: 25px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 10px;
-    margin: 3px;
-    margin-bottom: 25px;
-}
-
-.stamina span {
-    font-weight: bold;
-    font-variant: small-caps;
-
-}
-
 .inputTexto {
     font-family: "Fonte";
     outline: none;
