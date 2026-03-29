@@ -7,7 +7,7 @@ class Ficha {
     constructor(id, db) {
         this.id = id;
         this.db = db;
-        this.dados = localStorage.getItem(`${id}_dados`) ? JSON.parse(localStorage.getItem(`${id}_dados`)) : {
+        this.dados = {
             nomeJogador: '',
             nomePersonagem: '',
             idade: '',
@@ -15,40 +15,158 @@ class Ficha {
             genero: '',
             origem: ''
         };
-        this.vida = localStorage.getItem(`${id}_vida`) ? JSON.parse(localStorage.getItem(`${id}_vida`)) : {
+        this.vida = {
             min: 0,
             max: 0,
             temporaria: 0
         };
-        this.normal = localStorage.getItem(`${id}_normal`) ? JSON.parse(localStorage.getItem(`${id}_normal`)) : false;
-        this.ferido = localStorage.getItem(`${id}_ferido`) ? JSON.parse(localStorage.getItem(`${id}_ferido`)) : false;
-        this.morrendo = localStorage.getItem(`${id}_morrendo`) ? JSON.parse(localStorage.getItem(`${id}_morrendo`)) : false;
-        this.morto = localStorage.getItem(`${id}_morto`) ? JSON.parse(localStorage.getItem(`${id}_morto`)) : false;
-        this.condicao = localStorage.getItem(`${id}_condicao`) ? JSON.parse(localStorage.getItem(`${id}_condicao`)) : '';
-        this.armorClass = localStorage.getItem(`${id}_armorClass`) ? JSON.parse(localStorage.getItem(`${id}_armorClass`)) : '0';
-        this.movimento = localStorage.getItem(`${id}_movimento`) ? JSON.parse(localStorage.getItem(`${id}_movimento`)) : '0';
-        this.spellsSlots = localStorage.getItem(`${id}_spellsSlots`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlots`)) : '0';
-        this.profBonus = localStorage.getItem(`${id}_profBonus`) ? JSON.parse(localStorage.getItem(`${id}_profBonus`)) : '0';
-        this.hitDiceValue = localStorage.getItem(`${id}_hitDiceValue`) ? JSON.parse(localStorage.getItem(`${id}_hitDiceValue`)) : '0';
-        this.hitDiceQuantity = localStorage.getItem(`${id}_hitDiceQuantity`) ? JSON.parse(localStorage.getItem(`${id}_hitDiceQuantity`)) : '0';
-        this.atributos = localStorage.getItem(`${id}_atributos`) ? JSON.parse(localStorage.getItem(`${id}_atributos`)) : atributos.map(x => ({ nome: x, valor: 0 }));
-        this.combate = localStorage.getItem(`${id}_combate`) ? JSON.parse(localStorage.getItem(`${id}_combate`)) : [];
-        this.spellsSlotsArray = localStorage.getItem(`${id}_spellsSlotsArray`) ? JSON.parse(localStorage.getItem(`${id}_spellsSlotsArray`)) : nivel.map((x, index) => ({
+        this.normal = false;
+        this.ferido = false;
+        this.morrendo = false;
+        this.morto = false;
+        this.condicao = '';
+        this.armorClass = '0';
+        this.movimento = '0';
+        this.spellsSlots = '0';
+        this.profBonus = '0';
+        this.hitDiceValue = '0';
+        this.hitDiceQuantity = '0';
+        this.atributos = atributos.map(x => ({ nome: x, valor: 0 }));
+        this.combate = [];
+        this.spellsSlotsArray = nivel.map((x, index) => ({
             nivel: x,
             quantidade: '0',
             magias: []
         }));
-        this.genericRoll = localStorage.getItem(`${id}_genericRoll`) ? JSON.parse(localStorage.getItem(`${id}_genericRoll`)) : [];
-        this.habilidades = localStorage.getItem(`${id}_habilidades`) ? JSON.parse(localStorage.getItem(`${id}_habilidades`)) : {
+        this.genericRoll = [];
+        this.habilidades = {
             proficiencias: proficiencias.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             savingThrow: savingThrow.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 })),
             ataque: ataque.map(x => ({ nome: x, modificador: 0, alocado: 0, valor: 0 }))
         };
-        this.pets = localStorage.getItem(`${id}_pets`) ? JSON.parse(localStorage.getItem(`${id}_pets`)) : [];
-        this.inventario = localStorage.getItem(`${id}_inventario`) ? JSON.parse(localStorage.getItem(`${id}_inventario`)) : [];
-        this.notas = localStorage.getItem(`${id}_notas`) ? JSON.parse(localStorage.getItem(`${id}_notas`)) : '';
-        this.petSelecionado = localStorage.getItem(`${id}_petSelecionado`) ? JSON.parse(localStorage.getItem(`${id}_petSelecionado`)) : null;
-        if (this.pets[0]) {
+        this.pets = [];
+        this.inventario = [];
+        this.notas = '';
+        this.petSelecionado = null;
+        this.imprimirFicha();
+        this.carregarFichaFirebase();
+    }
+    salvarCamposFirebase(campos) {
+        if (!this.id)
+            return;
+        this.db.collection("Jogadores").doc(this.id).set(campos, { merge: true });
+    }
+    salvarFichaFirebase() {
+        this.salvarCamposFirebase({
+            dados: this.dados,
+            vida: this.vida,
+            normal: this.normal,
+            ferido: this.ferido,
+            morrendo: this.morrendo,
+            morto: this.morto,
+            condicao: this.condicao,
+            armorClass: this.armorClass,
+            movimento: this.movimento,
+            spellsSlots: this.spellsSlots,
+            profBonus: this.profBonus,
+            hitDiceValue: this.hitDiceValue,
+            hitDiceQuantity: this.hitDiceQuantity,
+            atributos: this.atributos,
+            combate: this.combate,
+            spellsSlotsArray: this.spellsSlotsArray,
+            genericRoll: this.genericRoll,
+            habilidades: this.habilidades,
+            pets: this.pets,
+            inventario: this.inventario,
+            notas: this.notas,
+            petSelecionado: this.petSelecionado
+        });
+    }
+    lerValorLocalStorage(chave, fallback) {
+        const valorLocal = localStorage.getItem(`${this.id}_${chave}`);
+        if (valorLocal === null)
+            return fallback;
+        try {
+            return JSON.parse(valorLocal);
+        }
+        catch {
+            return fallback;
+        }
+    }
+    migrarLocalStorageParaFirebase() {
+        if (!this.id)
+            return false;
+        const camposLegados = [
+            'dados', 'vida', 'normal', 'ferido', 'morrendo', 'morto', 'condicao',
+            'armorClass', 'movimento', 'spellsSlots', 'profBonus', 'hitDiceValue',
+            'hitDiceQuantity', 'atributos', 'combate', 'spellsSlotsArray',
+            'genericRoll', 'habilidades', 'pets', 'inventario', 'notas', 'petSelecionado'
+        ];
+        const temDadosLegados = camposLegados.some(chave => localStorage.getItem(`${this.id}_${chave}`) !== null);
+        if (!temDadosLegados)
+            return false;
+        this.dados = this.lerValorLocalStorage('dados', this.dados);
+        this.vida = this.lerValorLocalStorage('vida', this.vida);
+        this.normal = this.lerValorLocalStorage('normal', this.normal);
+        this.ferido = this.lerValorLocalStorage('ferido', this.ferido);
+        this.morrendo = this.lerValorLocalStorage('morrendo', this.morrendo);
+        this.morto = this.lerValorLocalStorage('morto', this.morto);
+        this.condicao = this.lerValorLocalStorage('condicao', this.condicao);
+        this.armorClass = this.lerValorLocalStorage('armorClass', this.armorClass);
+        this.movimento = this.lerValorLocalStorage('movimento', this.movimento);
+        this.spellsSlots = this.lerValorLocalStorage('spellsSlots', this.spellsSlots);
+        this.profBonus = this.lerValorLocalStorage('profBonus', this.profBonus);
+        this.hitDiceValue = this.lerValorLocalStorage('hitDiceValue', this.hitDiceValue);
+        this.hitDiceQuantity = this.lerValorLocalStorage('hitDiceQuantity', this.hitDiceQuantity);
+        this.atributos = this.lerValorLocalStorage('atributos', this.atributos);
+        this.combate = this.lerValorLocalStorage('combate', this.combate);
+        this.spellsSlotsArray = this.lerValorLocalStorage('spellsSlotsArray', this.spellsSlotsArray);
+        this.genericRoll = this.lerValorLocalStorage('genericRoll', this.genericRoll);
+        this.habilidades = this.lerValorLocalStorage('habilidades', this.habilidades);
+        this.pets = this.lerValorLocalStorage('pets', this.pets);
+        this.inventario = this.lerValorLocalStorage('inventario', this.inventario);
+        this.notas = this.lerValorLocalStorage('notas', this.notas);
+        this.petSelecionado = this.lerValorLocalStorage('petSelecionado', this.petSelecionado);
+        if (this.pets.length && !this.petSelecionado) {
+            this.petSelecionado = this.pets[0].nome;
+        }
+        return true;
+    }
+    async carregarFichaFirebase() {
+        if (!this.id)
+            return;
+        const docRef = this.db.collection("Jogadores").doc(this.id);
+        const doc = await docRef.get();
+        if (!doc.exists) {
+            this.migrarLocalStorageParaFirebase();
+            this.salvarFichaFirebase();
+            this.imprimirFicha();
+            return;
+        }
+        const data = doc.data() || {};
+        this.dados = data.dados || this.dados;
+        this.vida = data.vida || this.vida;
+        this.normal = data.normal ?? this.normal;
+        this.ferido = data.ferido ?? this.ferido;
+        this.morrendo = data.morrendo ?? this.morrendo;
+        this.morto = data.morto ?? this.morto;
+        this.condicao = data.condicao || this.condicao;
+        this.armorClass = data.armorClass || this.armorClass;
+        this.movimento = data.movimento || this.movimento;
+        this.spellsSlots = data.spellsSlots || this.spellsSlots;
+        this.profBonus = data.profBonus || this.profBonus;
+        this.hitDiceValue = data.hitDiceValue || this.hitDiceValue;
+        this.hitDiceQuantity = data.hitDiceQuantity || this.hitDiceQuantity;
+        this.atributos = data.atributos || this.atributos;
+        this.combate = data.combate || this.combate;
+        this.spellsSlotsArray = data.spellsSlotsArray || this.spellsSlotsArray;
+        this.genericRoll = data.genericRoll || this.genericRoll;
+        this.habilidades = data.habilidades || this.habilidades;
+        this.pets = data.pets || this.pets;
+        this.inventario = data.inventario || this.inventario;
+        this.notas = data.notas || this.notas;
+        this.petSelecionado = data.petSelecionado || null;
+        if (this.pets.length && !this.petSelecionado) {
             this.petSelecionado = this.pets[0].nome;
         }
         this.imprimirFicha();
@@ -407,79 +525,85 @@ class Ficha {
             combate: []
         });
         elementoPai.appendChild(opcaoNova);
-        localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets));
         this.petSelecionado = opcaoNova.textContent;
+        this.salvarCamposFirebase({ pets: this.pets, petSelecionado: this.petSelecionado });
         this.imprimirFicha();
     }
     excluirPet() {
-        var _a;
         const elementoPai = document.querySelector('select');
         var opcaoExcluir = elementoPai.options[elementoPai.selectedIndex];
         this.pets.splice(this.pets.findIndex(x => x.nome === opcaoExcluir.value), 1);
         elementoPai.removeChild(opcaoExcluir);
-        localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets));
-        this.petSelecionado = ((_a = this.pets[0]) === null || _a === void 0 ? void 0 : _a.nome) || null;
+        this.petSelecionado = (this.pets[0] ? this.pets[0].nome : null);
         document.querySelector(".containerPets").innerHTML = '';
         const inputPets = document.querySelectorAll(".petSelectorContainer input");
         inputPets.forEach((x) => x.value = '');
+        this.salvarCamposFirebase({ pets: this.pets, petSelecionado: this.petSelecionado });
         this.imprimirFicha();
     }
     selecionarPet(e) {
         this.petSelecionado = e.target.value;
+        this.salvarCamposFirebase({ petSelecionado: this.petSelecionado });
         this.imprimirFicha();
     }
     adicionarElementoArray(property) {
         this[property].push({});
+        this.salvarCamposFirebase({ [property]: this[property] });
         this.imprimirFicha();
     }
     adicionarElementoArrayTabela(item) {
         item.push({});
+        this.salvarFichaFirebase();
         this.imprimirFicha();
     }
     apagarElementoArrayTabela(item, index, title) {
         item.splice(index, 1);
-        localStorage.setItem(`${this.id}_${title}`, JSON.stringify(this[title]));
+        this.salvarCamposFirebase({ [title]: this[title] });
         this.imprimirFicha();
     }
     apagarElementoArray(index, property) {
         this[property].splice(index, 1);
-        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]));
+        this.salvarCamposFirebase({ [property]: this[property] });
         this.imprimirFicha();
     }
     salvarDadosMagias(e, index, idx, property) {
         this.spellsSlotsArray[index].magias[idx][property] = e.target.value;
-        localStorage.setItem(`${this.id}_spellsSlotsArray`, JSON.stringify(this.spellsSlotsArray));
+        this.salvarCamposFirebase({ spellsSlotsArray: this.spellsSlotsArray });
     }
     salvarDadosPessoais(e, seletor) {
         this.dados[seletor] = e.target.value;
-        localStorage.setItem(`${this.id}_dados`, JSON.stringify(this.dados));
+        this.salvarCamposFirebase({ dados: this.dados });
     }
     salvarStatus(e, property) {
         this[property] = e.target.value;
-        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]));
+        this.salvarCamposFirebase({ [property]: this[property] });
     }
     salvarLocalStorage(e, seletor, index, property) {
         this[property][index][seletor] = e.target.value;
-        localStorage.setItem(`${this.id}_${property}`, JSON.stringify(this[property]));
+        this.salvarCamposFirebase({ [property]: this[property] });
     }
     salvarLocalStoragePet(e, property) {
         this.pets.find(x => x.nome === this.petSelecionado)[property] = (property === 'proficienciaBonus') ? parseInt(e.target.value) : e.target.value;
-        localStorage.setItem(`${this.id}_pets`, JSON.stringify(this.pets));
+        this.salvarCamposFirebase({ pets: this.pets });
     }
     salvarDadosTabela(e, item, property, titulo) {
         item[property] = e.target.value;
-        localStorage.setItem(`${this.id}_${titulo}`, JSON.stringify(this[titulo]));
+        this.salvarCamposFirebase({ [titulo]: this[titulo] });
     }
     mudarCheckbox(e, text) {
         const optins = ["normal", "ferido", "morrendo", "morto"];
         optins.forEach(x => {
             this[x] = false;
-            localStorage.setItem(`${this.id}_${x}`, JSON.stringify(this[x]));
         });
         this[text] = e.target.checked;
-        localStorage.setItem(`${this.id}_${text}`, JSON.stringify(this[text]));
         this.condicao = text;
-        localStorage.setItem(`${this.id}_condicao`, JSON.stringify(this.condicao));
+        this.salvarCamposFirebase({
+            normal: this.normal,
+            ferido: this.ferido,
+            morrendo: this.morrendo,
+            morto: this.morto,
+            condicao: this.condicao
+        });
         this.salvarCondicaoFirebase();
     }
     deathSave(e, isDeathSave) {
@@ -512,45 +636,32 @@ class Ficha {
     mudarCaracteristica(e) {
         this.vida.min = e.target.value.split('/')[0];
         this.vida.max = e.target.value.split('/')[1];
-        localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida));
+        this.salvarCamposFirebase({ vida: this.vida });
         this.salvarStatusFirebase();
     }
     mudarVidaTemp(e) {
         this.vida.temporaria = e.target.value;
-        localStorage.setItem(`${this.id}_vida`, JSON.stringify(this.vida));
+        this.salvarCamposFirebase({ vida: this.vida });
         this.salvarStatusFirebase();
     }
     mudarArmorClass(e) {
         this.armorClass = e.target.value;
-        localStorage.setItem(`${this.id}_armorClass`, JSON.stringify(this.armorClass));
+        this.salvarCamposFirebase({ armorClass: this.armorClass });
         this.salvarArmorClassFirebase();
     }
     salvarArmorClassFirebase() {
-        const batch = db.batch();
-        const collection = db.collection("Jogadores").doc(this.id);
-        batch.update(collection, { armorClass: this.armorClass });
-        batch.commit();
+        this.salvarCamposFirebase({ armorClass: this.armorClass });
     }
     salvarCondicaoFirebase() {
-        const batch = db.batch();
-        const collection = db.collection("Jogadores").doc(this.id);
-        batch.update(collection, { condicao: this.condicao });
-        batch.commit();
+        this.salvarCamposFirebase({ condicao: this.condicao });
     }
     salvarDeathSaveFirebase(type, value) {
-        const batch = db.batch();
-        const collection = db.collection("Jogadores").doc(this.id);
-        batch.update(collection, { [type]: value });
-        batch.commit();
+        this.salvarCamposFirebase({ [type]: value });
     }
     salvarStatusFirebase() {
-        const batch = db.batch();
-        const collection = db.collection("Jogadores").doc(this.id);
-        batch.update(collection, { vida: this.vida });
-        batch.commit();
+        this.salvarCamposFirebase({ vida: this.vida });
     }
     salvarDadoFirebase(dadosGirados, titulo, diceType, rollType, petName) {
-        const batch = this.db.batch();
         const dadoRef = this.db.collection("Jogadores").doc("Dado");
         const dadoMudado = {
             idDocumento: this.id,
@@ -561,8 +672,7 @@ class Ficha {
             petName,
             id: (new Date()).getTime()
         };
-        batch.update(dadoRef, dadoMudado);
-        batch.commit();
+        dadoRef.set(dadoMudado, { merge: true });
     }
     gerarDado(item, rollType, times, title, petName = null) {
         let newHTML = '';
