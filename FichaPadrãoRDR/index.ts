@@ -117,7 +117,7 @@ class Ficha {
         this.profBonus = '0'
         this.hitDiceValue = '0'
         this.hitDiceQuantity = '0'
-        this.atributos = atributos.map(x => ({ nome: x, valor: 0 }))
+        this.atributos = atributos.map(x => ({ nome: x, valor: "0" }))
         this.combate = []
         this.spellsSlotsArray = nivel.map((x,index) => ({
                 nivel: x, 

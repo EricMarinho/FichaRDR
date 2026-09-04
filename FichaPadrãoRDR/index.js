@@ -1,3 +1,12 @@
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 const savingThrow = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma"];
 const atributos = ["Força", "Destreza", "Constituição", "Inteligência", "Sabedoria", "Carisma", "Iniciativa", "Acerto"];
 const proficiencias = ["Acrobacia", "Arcanismo", "Atletismo", "Enganação", "Futividade", "História", "Intimidação", "Intuição", "Investigação", "Lidar com animais", "Manejo", "Medicina", "Natureza", "Percepção", "Performance", "Persuasão", "Religião", "Sobrevivência"];
@@ -89,7 +98,7 @@ class Ficha {
         try {
             return JSON.parse(valorLocal);
         }
-        catch {
+        catch (_a) {
             return fallback;
         }
     }
@@ -132,44 +141,47 @@ class Ficha {
         }
         return true;
     }
-    async carregarFichaFirebase() {
-        if (!this.id)
-            return;
-        const docRef = this.db.collection("Jogadores").doc(this.id);
-        const doc = await docRef.get();
-        if (!doc.exists) {
-            this.migrarLocalStorageParaFirebase();
-            this.salvarFichaFirebase();
+    carregarFichaFirebase() {
+        var _a, _b, _c, _d;
+        return __awaiter(this, void 0, void 0, function* () {
+            if (!this.id)
+                return;
+            const docRef = this.db.collection("Jogadores").doc(this.id);
+            const doc = yield docRef.get();
+            if (!doc.exists) {
+                this.migrarLocalStorageParaFirebase();
+                this.salvarFichaFirebase();
+                this.imprimirFicha();
+                return;
+            }
+            const data = doc.data() || {};
+            this.dados = data.dados || this.dados;
+            this.vida = data.vida || this.vida;
+            this.normal = (_a = data.normal) !== null && _a !== void 0 ? _a : this.normal;
+            this.ferido = (_b = data.ferido) !== null && _b !== void 0 ? _b : this.ferido;
+            this.morrendo = (_c = data.morrendo) !== null && _c !== void 0 ? _c : this.morrendo;
+            this.morto = (_d = data.morto) !== null && _d !== void 0 ? _d : this.morto;
+            this.condicao = data.condicao || this.condicao;
+            this.armorClass = data.armorClass || this.armorClass;
+            this.movimento = data.movimento || this.movimento;
+            this.spellsSlots = data.spellsSlots || this.spellsSlots;
+            this.profBonus = data.profBonus || this.profBonus;
+            this.hitDiceValue = data.hitDiceValue || this.hitDiceValue;
+            this.hitDiceQuantity = data.hitDiceQuantity || this.hitDiceQuantity;
+            this.atributos = data.atributos || this.atributos;
+            this.combate = data.combate || this.combate;
+            this.spellsSlotsArray = data.spellsSlotsArray || this.spellsSlotsArray;
+            this.genericRoll = data.genericRoll || this.genericRoll;
+            this.habilidades = data.habilidades || this.habilidades;
+            this.pets = data.pets || this.pets;
+            this.inventario = data.inventario || this.inventario;
+            this.notas = data.notas || this.notas;
+            this.petSelecionado = data.petSelecionado || null;
+            if (this.pets.length && !this.petSelecionado) {
+                this.petSelecionado = this.pets[0].nome;
+            }
             this.imprimirFicha();
-            return;
-        }
-        const data = doc.data() || {};
-        this.dados = data.dados || this.dados;
-        this.vida = data.vida || this.vida;
-        this.normal = data.normal ?? this.normal;
-        this.ferido = data.ferido ?? this.ferido;
-        this.morrendo = data.morrendo ?? this.morrendo;
-        this.morto = data.morto ?? this.morto;
-        this.condicao = data.condicao || this.condicao;
-        this.armorClass = data.armorClass || this.armorClass;
-        this.movimento = data.movimento || this.movimento;
-        this.spellsSlots = data.spellsSlots || this.spellsSlots;
-        this.profBonus = data.profBonus || this.profBonus;
-        this.hitDiceValue = data.hitDiceValue || this.hitDiceValue;
-        this.hitDiceQuantity = data.hitDiceQuantity || this.hitDiceQuantity;
-        this.atributos = data.atributos || this.atributos;
-        this.combate = data.combate || this.combate;
-        this.spellsSlotsArray = data.spellsSlotsArray || this.spellsSlotsArray;
-        this.genericRoll = data.genericRoll || this.genericRoll;
-        this.habilidades = data.habilidades || this.habilidades;
-        this.pets = data.pets || this.pets;
-        this.inventario = data.inventario || this.inventario;
-        this.notas = data.notas || this.notas;
-        this.petSelecionado = data.petSelecionado || null;
-        if (this.pets.length && !this.petSelecionado) {
-            this.petSelecionado = this.pets[0].nome;
-        }
-        this.imprimirFicha();
+        });
     }
     imprimirAtributos() {
         const elementoPai = document.querySelector('#atributos');
@@ -530,11 +542,12 @@ class Ficha {
         this.imprimirFicha();
     }
     excluirPet() {
+        var _a;
         const elementoPai = document.querySelector('select');
         var opcaoExcluir = elementoPai.options[elementoPai.selectedIndex];
         this.pets.splice(this.pets.findIndex(x => x.nome === opcaoExcluir.value), 1);
         elementoPai.removeChild(opcaoExcluir);
-        this.petSelecionado = (this.pets[0] ? this.pets[0].nome : null);
+        this.petSelecionado = ((_a = this.pets[0]) === null || _a === void 0 ? void 0 : _a.nome) || null;
         document.querySelector(".containerPets").innerHTML = '';
         const inputPets = document.querySelectorAll(".petSelectorContainer input");
         inputPets.forEach((x) => x.value = '');
