@@ -16,7 +16,7 @@ export function CardHeader({ title, subtitle, action, icon }: { title: string; s
       <div className="flex gap-3">
         {icon && <div className="mt-0.5 text-zinc-400 dark:text-zinc-500">{icon}</div>}
         <div>
-          <h3 className="text-sm font-semibold tracking-widest uppercase text-zinc-900 dark:text-zinc-100">{title}</h3>
+          <h3 className="font-display text-sm font-semibold tracking-widest uppercase text-zinc-900 dark:text-zinc-100">{title}</h3>
           {subtitle && <p className="text-xs text-zinc-500 mt-0.5">{subtitle}</p>}
         </div>
       </div>

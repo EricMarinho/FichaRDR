@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/i18n/context";
 import { useTheme } from "@/theme/useTheme";
+import { MoonIcon, SunIcon } from "@/components/ui/icons";
 
 export function Header({ userId, saving, onUserIdChange }: { userId: string | null; saving: boolean; onUserIdChange: (v: string) => void }) {
   const { language, toggleLanguage, t } = useTranslation();
@@ -35,7 +36,7 @@ export function Header({ userId, saving, onUserIdChange }: { userId: string | nu
         <div className="flex items-center gap-3">
           <div className="h-8 w-8 rounded-lg bg-amber-500 grid place-items-center text-zinc-950 font-black text-sm">R</div>
           <div>
-            <h1 className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">{t("header.title")}</h1>
+            <h1 className="font-display text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100 leading-none">{t("header.title")}</h1>
             <p className="text-[11px] text-zinc-500 leading-none mt-0.5">{t("header.subtitle")}</p>
           </div>
           {saving && <span className="ml-2 text-[11px] text-amber-600 dark:text-amber-400 animate-pulse">{t("common.saving")}</span>}
@@ -74,7 +75,7 @@ export function Header({ userId, saving, onUserIdChange }: { userId: string | nu
               title={t("header.toggleTheme")}
               className="h-7 w-7 grid place-items-center rounded-md bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-700"
             >
-              {theme === "dark" ? "☀" : "☾"}
+              {theme === "dark" ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
 

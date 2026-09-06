@@ -1,4 +1,5 @@
 import { Card, CardHeader } from "@/components/ui/Card";
+import { D20Icon, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import type { FichaState } from "@/types/ficha";
 import { useTranslation } from "@/i18n/context";
 
@@ -30,7 +31,7 @@ export function Atributos({
                 title={t("action.disadvantage")}
                 aria-label={t("action.disadvantage")}
               >
-                −
+                <MinusIcon />
               </button>
               <button
                 onClick={() => onRoll(idx, "normal", td(attr.nome))}
@@ -38,7 +39,7 @@ export function Atributos({
                 title={t("action.roll")}
                 aria-label={t("action.roll")}
               >
-                ◈
+                <D20Icon />
               </button>
               <button
                 onClick={() => onRoll(idx, "vantagem", td(attr.nome))}
@@ -46,7 +47,7 @@ export function Atributos({
                 title={t("action.advantage")}
                 aria-label={t("action.advantage")}
               >
-                +
+                <PlusIcon />
               </button>
             </div>
             <span className="text-[11px] tracking-widest uppercase text-zinc-500 text-center leading-tight">{td(attr.nome)}</span>

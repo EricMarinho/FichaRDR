@@ -136,7 +136,7 @@ export default function App() {
                   onError={(e) => ((e.target as HTMLImageElement).style.display = "none")}
                 />
                 <div>
-                  <h2 className="text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+                  <h2 className="font-display text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
                     {ficha.dados.nomePersonagem || t("hero.unnamed")}
                     <span className="font-normal text-zinc-500"> · {ficha.dados.profissao || t("hero.undefinedClass")}</span>
                   </h2>

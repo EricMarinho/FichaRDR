@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { MinusIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import type { FichaState } from "@/types/ficha";
 import { useTranslation } from "@/i18n/context";
 
@@ -65,7 +66,7 @@ export function Magias({
               >
                 <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{td(lvl.nivel)}</span>
                 <span className="text-xs text-zinc-500">{lvl.magias.length} {t("field.spellsCount")}</span>
-                <span className="text-zinc-400 dark:text-zinc-600 ml-1 sm:hidden">{openLevels[lvl.nivel] ? "−" : "+"}</span>
+                <span className="text-zinc-400 dark:text-zinc-600 ml-1 sm:hidden grid place-items-center">{openLevels[lvl.nivel] ? <MinusIcon /> : <PlusIcon />}</span>
               </button>
               <div className="flex items-center gap-2 shrink-0">
                 {!isCantrip && (
@@ -75,7 +76,7 @@ export function Magias({
                   </>
                 )}
                 <Button size="sm" variant="ghost" onClick={() => addMagia(lvlIdx)} aria-label={t("common.add")}>
-                  +
+                  <PlusIcon />
                 </Button>
                 <button
                   type="button"
@@ -84,7 +85,7 @@ export function Magias({
                   aria-expanded={!!openLevels[lvl.nivel]}
                   className="hidden sm:grid place-items-center h-7 w-7 rounded-md text-zinc-400 dark:text-zinc-600 hover:text-zinc-700 dark:hover:text-zinc-300"
                 >
-                  {openLevels[lvl.nivel] ? "−" : "+"}
+                  {openLevels[lvl.nivel] ? <MinusIcon /> : <PlusIcon />}
                 </button>
               </div>
             </div>
@@ -108,7 +109,7 @@ export function Magias({
                     <Input value={m.castingTime} onChange={(e) => updateMagia(lvlIdx, magiaIdx, "castingTime", e.target.value)} placeholder={t("field.casting")} className="h-8 text-center" aria-label={t("field.casting")} />
                     <Input value={m.duracao} onChange={(e) => updateMagia(lvlIdx, magiaIdx, "duracao", e.target.value)} placeholder={t("field.duration")} className="h-8 text-center" aria-label={t("field.duration")} />
                     <Button variant="subtle" size="icon" onClick={() => removeMagia(lvlIdx, magiaIdx)} aria-label={t("common.remove")}>
-                      ✕
+                      <XIcon />
                     </Button>
                   </div>
                 ))}

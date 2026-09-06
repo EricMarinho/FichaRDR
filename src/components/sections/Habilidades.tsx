@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { D20Icon, MinusIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import type { FichaState } from "@/types/ficha";
 import { useTranslation } from "@/i18n/context";
 
@@ -34,13 +35,13 @@ function Row({
       {showDice ? (
         <div className="flex items-center gap-1">
           <button onClick={() => onRoll("desvantagem")} className="h-6 w-6 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-[10px] grid place-items-center" title={t("action.disadvantage")} aria-label={t("action.disadvantage")}>
-            −
+            <MinusIcon />
           </button>
           <button onClick={() => onRoll("normal")} className="h-7 w-7 rounded-full bg-zinc-900 dark:bg-zinc-800 border border-zinc-800 dark:border-zinc-700 hover:bg-zinc-800 dark:hover:bg-zinc-700 grid place-items-center text-xs text-white" title={t("action.normal")} aria-label={t("action.normal")}>
-            ◈
+            <D20Icon />
           </button>
           <button onClick={() => onRoll("vantagem")} className="h-6 w-6 rounded-full bg-amber-500/15 border border-amber-500/20 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-[10px] grid place-items-center" title={t("action.advantage")} aria-label={t("action.advantage")}>
-            +
+            <PlusIcon />
           </button>
         </div>
       ) : (
@@ -56,7 +57,7 @@ function Row({
       <Input value={valor} onChange={(e) => onChange("valor", e.target.value)} placeholder={t("field.total")} className="h-8 text-center text-xs font-semibold" aria-label={t("field.total")} />
       {onRemove ? (
         <Button variant="subtle" size="icon" onClick={onRemove} title={t("common.remove")} aria-label={t("common.remove")}>
-          ✕
+          <XIcon />
         </Button>
       ) : (
         <div className="w-7" />

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { ModalResult } from "@/types/ficha";
 import { useTranslation } from "@/i18n/context";
+import { XIcon } from "@/components/ui/icons";
 
 export function DiceModal({ isOpen, onClose, result }: { isOpen: boolean; onClose: () => void; result: ModalResult | null }) {
   const { t } = useTranslation();
@@ -25,7 +26,7 @@ export function DiceModal({ isOpen, onClose, result }: { isOpen: boolean; onClos
         <div className="px-6 pt-6 pb-4 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h2 id="dice-modal-title" className="text-sm font-semibold tracking-widest uppercase text-zinc-900 dark:text-zinc-100">{result.title}</h2>
+              <h2 id="dice-modal-title" className="font-display text-sm font-semibold tracking-widest uppercase text-zinc-900 dark:text-zinc-100">{result.title}</h2>
               {result.subtitle && <p className="text-xs text-amber-600 dark:text-amber-400 mt-1 font-medium">{result.subtitle}</p>}
               <p className="text-[11px] text-zinc-500 mt-1">{result.diceType}</p>
             </div>
@@ -34,7 +35,7 @@ export function DiceModal({ isOpen, onClose, result }: { isOpen: boolean; onClos
               aria-label={t("common.close")}
               className="h-8 w-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 grid place-items-center text-sm border border-zinc-200 dark:border-zinc-700"
             >
-              ✕
+              <XIcon />
             </button>
           </div>
         </div>

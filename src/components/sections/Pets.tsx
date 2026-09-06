@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { D20Icon, MinusIcon, PlusIcon, XIcon } from "@/components/ui/icons";
 import type { FichaState, IPet } from "@/types/ficha";
 import { createDefaultPet } from "@/lib/constants";
 import { useTranslation } from "@/i18n/context";
@@ -142,9 +143,9 @@ export function Pets({
                     return (
                       <div key={`${h.nome}-${i}`} className="grid grid-cols-[auto_1fr_64px_64px_64px_auto] items-center gap-2 py-2 border-b border-zinc-200 dark:border-zinc-800/50 last:border-0">
                         <div className="flex gap-1">
-                          <button onClick={() => onRollHabilidade(selected.nome, h, "desvantagem")} className="h-6 w-6 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 grid place-items-center text-[10px]">−</button>
-                          <button onClick={() => onRollHabilidade(selected.nome, h, "normal")} className="h-7 w-7 rounded-full bg-zinc-900 dark:bg-zinc-800 border border-zinc-800 dark:border-zinc-700 grid place-items-center text-xs text-white">◈</button>
-                          <button onClick={() => onRollHabilidade(selected.nome, h, "vantagem")} className="h-6 w-6 rounded-full bg-amber-500/15 border border-amber-500/20 text-amber-700 dark:text-amber-300 grid place-items-center text-[10px]">+</button>
+                          <button onClick={() => onRollHabilidade(selected.nome, h, "desvantagem")} className="h-6 w-6 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 grid place-items-center text-[10px]" aria-label={t("action.disadvantage")} title={t("action.disadvantage")}><MinusIcon /></button>
+                          <button onClick={() => onRollHabilidade(selected.nome, h, "normal")} className="h-7 w-7 rounded-full bg-zinc-900 dark:bg-zinc-800 border border-zinc-800 dark:border-zinc-700 grid place-items-center text-xs text-white" aria-label={t("action.normal")} title={t("action.normal")}><D20Icon /></button>
+                          <button onClick={() => onRollHabilidade(selected.nome, h, "vantagem")} className="h-6 w-6 rounded-full bg-amber-500/15 border border-amber-500/20 text-amber-700 dark:text-amber-300 grid place-items-center text-[10px]" aria-label={t("action.advantage")} title={t("action.advantage")}><PlusIcon /></button>
                         </div>
                         {group === "ataque" ? (
                           <Input
@@ -161,7 +162,7 @@ export function Pets({
                         <Input value={h.alocado} onChange={(e) => updateSelected((p) => ({ ...p, [group]: (p as unknown as Record<string, typeof h[]>) [group].map((x: typeof h, idx: number) => (idx===i?{...x, alocado:e.target.value}:x)) } as IPet))} placeholder={t("field.prof")} className="h-8 text-center text-xs" aria-label={t("field.prof")} />
                         <Input value={h.valor} onChange={(e) => updateSelected((p) => ({ ...p, [group]: (p as unknown as Record<string, typeof h[]>) [group].map((x: typeof h, idx: number) => (idx===i?{...x, valor:e.target.value}:x)) } as IPet))} placeholder={t("field.total")} className="h-8 text-center text-xs font-semibold" aria-label={t("field.total")} />
                         {group === "ataque" ? (
-                          <Button variant="subtle" size="icon" onClick={() => updateSelected((p) => ({ ...p, ataque: p.ataque.filter((_, idx) => idx !== i) }))} aria-label={t("common.remove")}>✕</Button>
+                          <Button variant="subtle" size="icon" onClick={() => updateSelected((p) => ({ ...p, ataque: p.ataque.filter((_, idx) => idx !== i) }))} aria-label={t("common.remove")}><XIcon /></Button>
                         ) : (
                           <div className="w-7" />
                         )}
@@ -190,11 +191,11 @@ export function Pets({
                   {selected.combate.length === 0 && <div className="py-8 text-center text-sm text-zinc-500">{t("empty.combat")}</div>}
                   {selected.combate.map((c, idx) => (
                     <div key={idx} className="grid grid-cols-[36px_1fr_110px_70px_36px] gap-2 p-2 border-b border-zinc-200 dark:border-zinc-800/50 last:border-0 items-center">
-                      <button onClick={() => onRollCombate(selected.nome, idx)} className="h-7 w-7 rounded-full bg-amber-500 text-zinc-950 grid place-items-center text-xs">◈</button>
+                      <button onClick={() => onRollCombate(selected.nome, idx)} className="h-7 w-7 rounded-full bg-amber-500 text-zinc-950 grid place-items-center text-xs" aria-label={t("action.roll")} title={t("action.roll")}><D20Icon /></button>
                       <Input value={c.nome} onChange={(e) => updateSelected((p) => ({ ...p, combate: p.combate.map((x, i) => (i === idx ? { ...x, nome: e.target.value } : x)) }))} placeholder={t("field.name")} className="h-8" aria-label={t("field.name")} />
                       <Input value={c.dados} onChange={(e) => updateSelected((p) => ({ ...p, combate: p.combate.map((x, i) => (i === idx ? { ...x, dados: e.target.value } : x)) }))} placeholder="1d6+2" className="h-8 font-mono text-xs" aria-label={t("field.damage")} />
                       <Input value={c.range} onChange={(e) => updateSelected((p) => ({ ...p, combate: p.combate.map((x, i) => (i === idx ? { ...x, range: e.target.value } : x)) }))} placeholder={t("field.range")} className="h-8 text-center text-xs" aria-label={t("field.range")} />
-                      <Button variant="subtle" size="icon" onClick={() => updateSelected((p) => ({ ...p, combate: p.combate.filter((_, i) => i !== idx) }))} aria-label={t("common.remove")}>✕</Button>
+                      <Button variant="subtle" size="icon" onClick={() => updateSelected((p) => ({ ...p, combate: p.combate.filter((_, i) => i !== idx) }))} aria-label={t("common.remove")}><XIcon /></Button>
                     </div>
                   ))}
                 </div>
